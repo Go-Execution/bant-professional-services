@@ -2,7 +2,7 @@
 
 > **Business. Notary. Tax. Made Simple.**  
 > 133 N Henderson Street, Rusk, TX 75785 • Serving Rusk, Jacksonville, Cherokee County & East Texas.  
-> Notary all over US (10 Official Services) • Taxes state-focused • Sat, Sun & Mon: 24 Hours • Tue - Fri: 6:00 PM - 9:00 PM CST • Direct: (430) 244-1818.
+> Notary all over US (10 Official Services) • Taxes state-focused • Sat, Sun & Mon: 24 Hours • Tue - Fri: 6:00 PM - 9:00 PM CST • Direct: (430) 244-1818 • Email: info@bntprofessional.com.
 
 ---
 

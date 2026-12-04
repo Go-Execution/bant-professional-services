@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Phone, MapPin, Mail, Clock } from "lucide-react";
+import { BNT_EMAIL, BNT_MAILTO } from "@/lib/contact";
 
 export default function Footer() {
   return (
@@ -93,7 +94,12 @@ export default function Footer() {
 
           <div className="flex items-center gap-2.5">
             <Mail className="w-4 h-4 text-caramel-dark shrink-0" />
-            <span>consulting@bntservices.com</span>
+            <a
+              href={BNT_MAILTO}
+              className="font-semibold text-slate-900 hover:underline break-all"
+            >
+              {BNT_EMAIL}
+            </a>
           </div>
         </div>
       </div>

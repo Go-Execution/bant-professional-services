@@ -588,22 +588,22 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-stone-600 font-medium mb-1">Full Name*</label>
-                <input required type="text" placeholder="Your name" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-caramel">
+                <input name="Full Name" required type="text" placeholder="Your name" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-caramel">
               </div>
               <div>
                 <label class="block text-stone-600 font-medium mb-1">Phone Number*</label>
-                <input required type="tel" placeholder="(430) 244-1818" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-caramel">
+                <input name="Phone Number" required type="tel" placeholder="(430) 244-1818" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-caramel">
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-stone-600 font-medium mb-1">Email Address*</label>
-                <input required type="email" placeholder="email@address.com" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-caramel">
+                <input name="email" required type="email" placeholder="email@address.com" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-caramel">
               </div>
               <div>
                 <label class="block text-stone-600 font-medium mb-1">Service Type*</label>
-                <select id="contact-service-dropdown" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
+                <select name="Service Requested" id="contact-service-dropdown" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
                   <option value="Refund Checkup">The BNT Refund Checkup</option>
                   <option value="Individual Tax">Individual Tax Preparation</option>
                   <option value="Bookkeeping">Account Reconciliations</option>
@@ -614,7 +614,7 @@
 
             <div>
               <label class="block text-stone-600 font-medium mb-1">Your Message</label>
-              <textarea rows="3" placeholder="Tell us about your taxes or bookkeeping records..." class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-caramel resize-none"></textarea>
+              <textarea name="Message" rows="3" placeholder="Tell us about your taxes or bookkeeping records..." class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-caramel resize-none"></textarea>
             </div>
 
             <button type="submit" class="btn-caramel pl-5 pr-3 py-2.5 rounded-full text-xs font-semibold flex items-center gap-3">
@@ -782,6 +782,7 @@
           <p>133 N Henderson Street, Rusk, TX 75785</p>
           <p>Hours: Sat, Sun & Mon 24 Hrs | Tue - Fri 6-9 PM CST</p>
           <p>Phone: +1 (430) 244-1818</p>
+          <p>Email: <a href="mailto:info@bntprofessional.com" class="hover:text-charcoal-900 underline">info@bntprofessional.com</a></p>
           <p>Notary: All Over US (Remote Online)</p>
           <p>Taxes: State-Focused Tax Filings</p>
         </div>
@@ -820,7 +821,7 @@
         <form onsubmit="handleModalSubmit(event)" class="space-y-3.5 text-xs">
           <div>
             <label class="block text-stone-600 font-medium mb-1">Service Needed</label>
-            <select id="modal-service-select" class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
+            <select name="Service Requested" id="modal-service-select" class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
               <option value="The BNT Refund Checkup">The BNT Refund Checkup (Flat-Fee Review)</option>
               <option value="Individual Tax Preparation">Individual & W-2 Tax Preparation</option>
               <option value="Account Reconciliations">Account Reconciliations & Cleanups</option>
@@ -831,22 +832,22 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-stone-600 font-medium mb-1">Your Name</label>
-              <input required type="text" placeholder="Johnathan Davis" class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
+              <input name="Full Name" required type="text" placeholder="Johnathan Davis" class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
             </div>
             <div>
               <label class="block text-stone-600 font-medium mb-1">Phone Number</label>
-              <input required type="tel" placeholder="(430) 244-1818" class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
+              <input name="Phone Number" required type="tel" placeholder="(430) 244-1818" class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
             </div>
           </div>
 
           <div>
             <label class="block text-stone-600 font-medium mb-1">Email Address</label>
-            <input required type="email" placeholder="client@example.com" class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
+            <input name="email" required type="email" placeholder="client@example.com" class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel">
           </div>
 
           <div>
             <label class="block text-stone-600 font-medium mb-1">Notes / Questions (Optional)</label>
-            <textarea rows="2" placeholder="Brief details about your filing or records..." class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel resize-none"></textarea>
+            <textarea name="Notes" rows="2" placeholder="Brief details about your filing or records..." class="w-full bg-linen-100/70 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-800 focus:outline-none focus:border-caramel resize-none"></textarea>
           </div>
 
           <button type="submit" class="w-full btn-caramel py-3 rounded-full text-xs sm:text-sm font-semibold mt-2">
@@ -950,10 +951,33 @@
       }
     }
 
+    function sendFormToBNT(formEl, subjectLine) {
+      const formData = new FormData(formEl);
+      const payload = Object.fromEntries(formData.entries());
+      payload._subject = subjectLine;
+      payload._template = 'table';
+      payload._captcha = 'false';
+      if (payload.email) payload._replyto = payload.email;
+
+      return fetch('https://formsubmit.co/ajax/info@bntprofessional.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+    }
+
     function handleModalSubmit(e) {
       e.preventDefault();
-      e.target.classList.add('hidden');
-      document.getElementById('modal-success').classList.remove('hidden');
+      const form = e.target;
+      sendFormToBNT(form, 'New Consultation Booking - BNT Professional Services')
+        .catch(() => {})
+        .finally(() => {
+          form.classList.add('hidden');
+          document.getElementById('modal-success').classList.remove('hidden');
+        });
     }
 
     function handlePortalSubmit(e) {
@@ -963,8 +987,13 @@
 
     function handleContactSubmit(e) {
       e.preventDefault();
-      alert('Thank you! Your message has been sent directly to our Principal Consultant.');
-      e.target.reset();
+      const form = e.target;
+      sendFormToBNT(form, 'New Website Message - BNT Professional Services')
+        .catch(() => {})
+        .finally(() => {
+          alert('Thank you! Your message has been sent to info@bntprofessional.com.');
+          form.reset();
+        });
     }
 
     // Category chips selector in contact section

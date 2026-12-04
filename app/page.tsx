@@ -5,6 +5,7 @@ import { useState } from "react";
 import {
   ArrowRight,
   Phone,
+  Mail,
   MapPin,
   Clock,
   Plus,
@@ -22,9 +23,12 @@ import {
   Calculator,
 } from "lucide-react";
 import { Reveal, CountUp } from "@/components/Reveal";
+import { BNT_EMAIL, BNT_MAILTO, submitInquiry } from "@/lib/contact";
 
 export default function Home() {
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fallbackMailto, setFallbackMailto] = useState<string | null>(null);
   const [contactForm, setContactForm] = useState({
     name: "",
     phone: "",
@@ -100,14 +104,37 @@ export default function Home() {
     },
     {
       q: "Where are you located and what are your hours?",
-      a: "Visit us at 133 N Henderson Street, Rusk, TX 75785. Our operating hours are Saturday, Sunday & Monday: 24 Hours, and Tuesday through Friday from 6:00 PM to 9:00 PM CST. Call or text (430) 244-1818.",
+      a: "Visit us at 133 N Henderson Street, Rusk, TX 75785. Our operating hours are Saturday, Sunday & Monday: 24 Hours, and Tuesday through Friday from 6:00 PM to 9:00 PM CST. Call or text (430) 244-1818, or email info@bntprofessional.com.",
     },
   ];
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contactForm.name || !contactForm.phone || !contactForm.email) return;
-    setContactSubmitted(true);
+    if (!contactForm.name || !contactForm.phone || !contactForm.email || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFallbackMailto(null);
+
+    const result = await submitInquiry({
+      formType: "Free Consultation Request",
+      subject: `New Consultation Request: ${contactForm.service} (${contactForm.name})`,
+      name: contactForm.name,
+      phone: contactForm.phone,
+      email: contactForm.email,
+      fields: {
+        "Service Requested": contactForm.service,
+      },
+    });
+
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      setContactSubmitted(true);
+    } else {
+      setFallbackMailto(result.mailtoHref);
+    }
   };
 
   return (
@@ -573,6 +600,21 @@ export default function Home() {
 
               <div className="flex items-start gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#F8F7F4] border border-slate-200 flex items-center justify-center shrink-0">
+                  <Mail className="w-5 h-5 text-caramel-dark" />
+                </div>
+                <div>
+                  <p className="font-bold text-slate-900">Email</p>
+                  <a
+                    href={BNT_MAILTO}
+                    className="font-semibold text-slate-900 hover:underline break-all"
+                  >
+                    {BNT_EMAIL}
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-[#F8F7F4] border border-slate-200 flex items-center justify-center shrink-0">
                   <Clock className="w-5 h-5 text-caramel-dark" />
                 </div>
                 <div className="space-y-1">
@@ -604,14 +646,23 @@ export default function Home() {
                     ✓
                   </div>
                   <h4 className="text-xl font-bold text-slate-900">
-                    Request Received
+                    Request Sent
                   </h4>
-                  <p className="text-base text-slate-700 max-w-sm mx-auto">
-                    Thank you, {contactForm.name}. We will reach out to{" "}
-                    {contactForm.phone} shortly.
+                  <p className="text-base text-slate-700 max-w-md mx-auto">
+                    Thank you, {contactForm.name}. Your consultation request has been sent to{" "}
+                    <a
+                      href={BNT_MAILTO}
+                      className="font-semibold text-slate-900 underline"
+                    >
+                      {BNT_EMAIL}
+                    </a>{" "}
+                    and we will reach out to {contactForm.phone} shortly.
                   </p>
                   <button
-                    onClick={() => setContactSubmitted(false)}
+                    onClick={() => {
+                      setContactSubmitted(false);
+                      setFallbackMailto(null);
+                    }}
                     className="btn-caramel px-5 py-2.5 rounded-lg text-sm font-bold mt-2"
                   >
                     Send Another Request
@@ -722,11 +773,31 @@ export default function Home() {
                     </select>
                   </div>
 
+                  {fallbackMailto && (
+                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-slate-800 space-y-2.5">
+                      <p>
+                        Could not complete automatic submission right now. Click below to send your details straight to{" "}
+                        <strong>{BNT_EMAIL}</strong>:
+                      </p>
+                      <a
+                        href={fallbackMailto}
+                        onClick={() => setContactSubmitted(true)}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition-colors"
+                      >
+                        <Mail className="w-4 h-4 text-caramel-light" />
+                        <span>Send via Email ({BNT_EMAIL})</span>
+                      </a>
+                    </div>
+                  )}
+
                   <button
                     type="submit"
-                    className="group w-full btn-caramel py-3.5 rounded-xl text-base flex items-center justify-center gap-2 mt-2"
+                    disabled={isSubmitting}
+                    className="group w-full btn-caramel py-3.5 rounded-xl text-base flex items-center justify-center gap-2 mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <span>Request Free Consultation</span>
+                    <span>
+                      {isSubmitting ? "Sending Request..." : "Request Free Consultation"}
+                    </span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </button>
                 </form>

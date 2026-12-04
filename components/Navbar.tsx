@@ -4,7 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X, Lock, MapPin, Phone, Clock } from "lucide-react";
+import { Menu, X, Lock, MapPin, Phone, Mail, Clock } from "lucide-react";
+import { BNT_EMAIL, BNT_MAILTO } from "@/lib/contact";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -34,13 +35,23 @@ export default function Navbar() {
             </span>
           </div>
 
-          <a
-            href="tel:4302441818"
-            className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-caramel-light transition-colors"
-          >
-            <Phone className="w-3.5 h-3.5 text-caramel-light" />
-            <span>(430) 244-1818</span>
-          </a>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a
+              href={BNT_MAILTO}
+              className="hidden sm:inline-flex items-center gap-1.5 font-medium text-white hover:text-caramel-light transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5 text-caramel-light" />
+              <span>{BNT_EMAIL}</span>
+            </a>
+
+            <a
+              href="tel:4302441818"
+              className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-caramel-light transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-caramel-light" />
+              <span>(430) 244-1818</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -113,9 +124,16 @@ export default function Navbar() {
       {/* Simple Mobile Menu */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white px-6 py-5 space-y-4 shadow-lg">
-          <div className="text-sm font-medium text-slate-800 bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
+          <div className="text-sm font-medium text-slate-800 bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
             <p className="font-bold text-slate-900">Weekend (Sat, Sun &amp; Mon): 24 Hours</p>
             <p className="text-xs text-slate-600">Tuesday - Friday: 6:00 PM - 9:00 PM CST</p>
+            <a
+              href={BNT_MAILTO}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:underline pt-0.5"
+            >
+              <Mail className="w-3.5 h-3.5 text-caramel-dark" />
+              <span>{BNT_EMAIL}</span>
+            </a>
           </div>
 
           <div className="flex flex-col space-y-1">

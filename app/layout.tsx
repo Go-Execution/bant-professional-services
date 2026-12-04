@@ -21,7 +21,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "BNT Professional Services | Business. Notary. Tax. Made Simple. | Rusk, TX",
   description:
-    "Simple, honest tax preparation, bookkeeping, and 10 official notary services including Remote Online Notarization (RON 50 states), Mobile Notary, Loan Signing & Apostille prep. 133 N Henderson St, Rusk, TX 75785. Sat, Sun & Mon 24 Hours | Tue - Fri 6:00 PM - 9:00 PM CST. Call (430) 244-1818.",
+    "Simple, honest tax preparation, bookkeeping, and 10 official notary services including Remote Online Notarization (RON 50 states), Mobile Notary, Loan Signing & Apostille prep. 133 N Henderson St, Rusk, TX 75785. Sat, Sun & Mon 24 Hours | Tue - Fri 6:00 PM - 9:00 PM CST. Call (430) 244-1818 or email info@bntprofessional.com.",
   keywords: [
     "BNT Professional Services",
     "Individual Tax Rusk TX",

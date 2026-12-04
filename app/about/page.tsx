@@ -191,7 +191,18 @@ export default function AboutPage() {
                   Ready to schedule a conversation?
                 </h3>
                 <p className="text-base text-slate-700 mt-1">
-                  Meet in person in Rusk, TX or connect remotely.
+                  Meet in person in Rusk, TX, call{" "}
+                  <a href="tel:4302441818" className="font-semibold text-slate-900 hover:underline">
+                    (430) 244-1818
+                  </a>
+                  , or email{" "}
+                  <a
+                    href="mailto:info@bntprofessional.com"
+                    className="font-semibold text-slate-900 hover:underline"
+                  >
+                    info@bntprofessional.com
+                  </a>
+                  .
                 </p>
               </div>
               <Link

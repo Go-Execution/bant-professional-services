@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, FileText, DollarSign } from "lucide-react";
+import { ArrowRight, ShieldCheck, FileText, DollarSign, Mail } from "lucide-react";
+import { BNT_EMAIL, BNT_MAILTO, submitInquiry } from "@/lib/contact";
 
 export default function RefundCheckupPage() {
   const [selectedItems, setSelectedItems] = useState<string[]>([
@@ -10,6 +11,8 @@ export default function RefundCheckupPage() {
     "healthcare-deductions",
   ]);
   const [requested, setRequested] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fallbackMailto, setFallbackMailto] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -31,9 +34,38 @@ export default function RefundCheckupPage() {
     );
   };
 
-  const handleRequestSubmit = (e: React.FormEvent) => {
+  const handleRequestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setRequested(true);
+    if (!formData.name || !formData.phone || !formData.email || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFallbackMailto(null);
+
+    const selectedLabels = checkupOptions
+      .filter((opt) => selectedItems.includes(opt.id))
+      .map((opt) => opt.label)
+      .join(", ");
+
+    const result = await submitInquiry({
+      formType: "BNT Refund Checkup Request",
+      subject: `New Refund Checkup Request (${formData.name})`,
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      fields: {
+        "Selected Tax Items": selectedLabels || "General Refund Checkup",
+      },
+    });
+
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      setRequested(true);
+    } else {
+      setFallbackMailto(result.mailtoHref);
+    }
   };
 
   return (
@@ -131,10 +163,17 @@ export default function RefundCheckupPage() {
                   ✓
                 </div>
                 <h3 className="text-xl font-bold text-slate-900">
-                  Request Confirmed
+                  Request Sent
                 </h3>
                 <p className="text-base text-slate-700">
-                  Thank you, {formData.name}. Your secure portal invite will be sent to {formData.email}.
+                  Thank you, {formData.name}. Your checkup request has been sent to{" "}
+                  <a
+                    href={BNT_MAILTO}
+                    className="font-semibold text-slate-900 underline"
+                  >
+                    {BNT_EMAIL}
+                  </a>{" "}
+                  and your secure portal invite will be delivered to {formData.email}.
                 </p>
                 <Link
                   href="/portal"
@@ -193,11 +232,31 @@ export default function RefundCheckupPage() {
                   />
                 </div>
 
+                {fallbackMailto && (
+                  <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-slate-800 space-y-2.5">
+                    <p>
+                      Could not complete automatic submission right now. Click below to send your checkup request straight to{" "}
+                      <strong>{BNT_EMAIL}</strong>:
+                    </p>
+                    <a
+                      href={fallbackMailto}
+                      onClick={() => setRequested(true)}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition-colors"
+                    >
+                      <Mail className="w-4 h-4 text-caramel-light" />
+                      <span>Send via Email ({BNT_EMAIL})</span>
+                    </a>
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full btn-caramel py-3.5 rounded-xl text-base font-bold flex items-center justify-center gap-2"
+                  disabled={isSubmitting}
+                  className="w-full btn-caramel py-3.5 rounded-xl text-base font-bold flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <span>Request Refund Checkup</span>
+                  <span>
+                    {isSubmitting ? "Sending Request..." : "Request Refund Checkup"}
+                  </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>

@@ -3,7 +3,8 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { MapPin, Phone, Video, CheckCircle2, ArrowRight, Clock } from "lucide-react";
+import { MapPin, Phone, Mail, Video, ArrowRight, Clock } from "lucide-react";
+import { BNT_EMAIL, BNT_MAILTO, submitInquiry } from "@/lib/contact";
 
 function BookingContent() {
   const searchParams = useSearchParams();
@@ -13,13 +14,20 @@ function BookingContent() {
   const [booking, setBooking] = useState({
     service: preselectedService,
     format: "In-Person (133 N Henderson St, Rusk, TX)",
-    date: "2026-11-09",
-    timeSlot: "10:00 AM",
+    date: "",
+    timeSlot: "06:00 PM CST (Tue - Fri)",
     fullName: "",
     phone: "",
     email: "",
     notes: "",
   });
+
+  useEffect(() => {
+    setBooking((prev) => ({
+      ...prev,
+      date: prev.date || new Date().toISOString().split("T")[0],
+    }));
+  }, []);
 
   useEffect(() => {
     if (preselectedService) {
@@ -28,6 +36,8 @@ function BookingContent() {
   }, [preselectedService]);
 
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fallbackMailto, setFallbackMailto] = useState<string | null>(null);
 
   const formats = [
     {
@@ -60,9 +70,37 @@ function BookingContent() {
     "Sat/Sun/Mon: Night / Off-Shift (24-Hr)",
   ];
 
-  const handleFinalSubmit = (e: React.FormEvent) => {
+  const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBookingConfirmed(true);
+    if (!booking.fullName || !booking.phone || !booking.email || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFallbackMailto(null);
+
+    const result = await submitInquiry({
+      formType: "Consultation Booking",
+      subject: `New Booking Request: ${booking.service} (${booking.fullName})`,
+      name: booking.fullName,
+      phone: booking.phone,
+      email: booking.email,
+      fields: {
+        "Service Requested": booking.service,
+        "Meeting Format": booking.format,
+        "Preferred Date": booking.date || "Flexible",
+        "Preferred Time": booking.timeSlot,
+        "Additional Notes": booking.notes,
+      },
+    });
+
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      setBookingConfirmed(true);
+    } else {
+      setFallbackMailto(result.mailtoHref);
+    }
   };
 
   return (
@@ -80,6 +118,22 @@ function BookingContent() {
             <strong className="text-slate-900">Sat, Sun &amp; Mon: 24 Hours</strong> •{" "}
             <span>Tuesday - Friday: 6:00 PM - 9:00 PM CST</span>
           </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm sm:text-base text-slate-700 pt-1">
+            <a
+              href="tel:4302441818"
+              className="inline-flex items-center gap-1.5 font-semibold text-slate-900 hover:underline"
+            >
+              <Phone className="w-4 h-4 text-caramel-dark shrink-0" />
+              <span>(430) 244-1818</span>
+            </a>
+            <a
+              href={BNT_MAILTO}
+              className="inline-flex items-center gap-1.5 font-semibold text-slate-900 hover:underline"
+            >
+              <Mail className="w-4 h-4 text-caramel-dark shrink-0" />
+              <span>{BNT_EMAIL}</span>
+            </a>
+          </div>
         </div>
 
         {bookingConfirmed ? (
@@ -89,11 +143,18 @@ function BookingContent() {
             </div>
             <div className="space-y-2">
               <h2 className="text-3xl font-bold text-slate-900">
-                Appointment Request Received
+                Appointment Request Sent
               </h2>
               <p className="text-base text-slate-700 max-w-md mx-auto">
-                Thank you, {booking.fullName}. We have received your request for{" "}
-                <strong>{booking.date}</strong> ({booking.timeSlot}).
+                Thank you, {booking.fullName}. Your request for{" "}
+                <strong>{booking.date}</strong> ({booking.timeSlot}) has been delivered to{" "}
+                <a
+                  href={BNT_MAILTO}
+                  className="font-semibold text-slate-900 underline"
+                >
+                  {BNT_EMAIL}
+                </a>
+                .
               </p>
             </div>
 
@@ -106,6 +167,12 @@ function BookingContent() {
               </p>
               <p>
                 <strong>Office:</strong> 133 N Henderson St, Rusk, TX 75785
+              </p>
+              <p>
+                <strong>Direct Email:</strong>{" "}
+                <a href={BNT_MAILTO} className="underline">
+                  {BNT_EMAIL}
+                </a>
               </p>
             </div>
 
@@ -300,11 +367,48 @@ function BookingContent() {
                 />
               </div>
 
+              <div>
+                <label className="block text-slate-800 font-semibold mb-1">
+                  Notes or Questions (Optional)
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Any helpful details about your filing, bookkeeping, or notarization needs..."
+                  value={booking.notes}
+                  onChange={(e) =>
+                    setBooking({ ...booking, notes: e.target.value })
+                  }
+                  className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 resize-none"
+                />
+              </div>
+
+              {fallbackMailto && (
+                <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-slate-800 space-y-2.5">
+                  <p>
+                    Could not complete automatic submission right now. Click below to send your booking details straight to{" "}
+                    <strong>{BNT_EMAIL}</strong>:
+                  </p>
+                  <a
+                    href={fallbackMailto}
+                    onClick={() => setBookingConfirmed(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition-colors"
+                  >
+                    <Mail className="w-4 h-4 text-caramel-light" />
+                    <span>Send via Email ({BNT_EMAIL})</span>
+                  </a>
+                </div>
+              )}
+
               <button
                 type="submit"
-                className="w-full btn-caramel py-3.5 rounded-xl text-base font-bold flex items-center justify-center gap-2"
+                disabled={isSubmitting}
+                className="w-full btn-caramel py-3.5 rounded-xl text-base font-bold flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span>Confirm Consultation Request</span>
+                <span>
+                  {isSubmitting
+                    ? "Sending Booking Request..."
+                    : "Confirm Consultation Request"}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

@@ -133,7 +133,14 @@ export default function PortalPage() {
                 className="text-slate-900 font-bold underline"
               >
                 Book a consultation
-              </Link>
+              </Link>{" "}
+              or email{" "}
+              <a
+                href="mailto:info@bntprofessional.com"
+                className="text-slate-900 font-bold underline"
+              >
+                info@bntprofessional.com
+              </a>
             </p>
           </div>
         ) : (

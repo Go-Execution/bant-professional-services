@@ -291,12 +291,21 @@ export default function ServicesPage() {
                     <strong>Operating Hours:</strong> Sat, Sun &amp; Mon: 24 Hours • Tue - Fri: 6:00 PM - 9:00 PM CST
                   </span>
                 </div>
-                <a
-                  href="tel:4302441818"
-                  className="font-bold text-slate-900 hover:text-caramel-dark transition-colors text-sm sm:text-base"
-                >
-                  Call / Text: (430) 244-1818
-                </a>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:text-base">
+                  <a
+                    href="tel:4302441818"
+                    className="font-bold text-slate-900 hover:text-caramel-dark transition-colors"
+                  >
+                    (430) 244-1818
+                  </a>
+                  <span className="text-slate-300">•</span>
+                  <a
+                    href="mailto:info@bntprofessional.com"
+                    className="font-bold text-slate-900 hover:text-caramel-dark transition-colors"
+                  >
+                    info@bntprofessional.com
+                  </a>
+                </div>
               </div>
 
               <div className="pt-2 flex flex-wrap gap-3">
