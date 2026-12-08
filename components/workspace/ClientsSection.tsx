@@ -1,20 +1,10 @@
 import { useState } from "react";
 import {
-  Calendar,
   Edit3,
   ExternalLink,
-  FileText,
-  FolderOpen,
-  History,
-  Mail,
-  MapPin,
   MessageSquare,
-  Phone,
   Plus,
   Search,
-  Shield,
-  UserCheck,
-  Users,
   X,
 } from "lucide-react";
 import { RETURN_STATUSES } from "@/lib/platform-data";
@@ -32,6 +22,7 @@ import {
 import {
   DocumentStatusBadge,
   FiveStepReturnTracker,
+  MiniStageProgress,
   ReturnStatusBadge,
 } from "./StatusBadge";
 
@@ -76,6 +67,9 @@ export default function ClientsSection({
 }: ClientsSectionProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ReturnStatus | "All">("All");
+  const [detailTab, setDetailTab] = useState<
+    "overview" | "return" | "documents" | "history"
+  >("overview");
   const [editorClient, setEditorClient] = useState<ClientRecord | null>(null);
   const [isNewRecord, setIsNewRecord] = useState(false);
 
@@ -178,637 +172,539 @@ export default function ClientsSection({
 
   return (
     <div className="space-y-5">
-      {/* Top Filter & Action Bar */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search client, ref, phone..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900"
-            />
-          </div>
-
-          <select
-            value={staffFilter}
-            onChange={(e) => onStaffFilterChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:outline-none focus:border-slate-900"
-          >
-            <option value="all">All Assigned Staff</option>
-            {role === "employee" && (
-              <option value="mine">My Assigned Clients Only</option>
-            )}
-            {staff.map((s) => (
-              <option key={s.id} value={s.id}>
-                Assigned: {s.name.replace(" (Admin)", "")}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(e.target.value as ReturnStatus | "All")
-            }
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:outline-none focus:border-slate-900"
-          >
-            <option value="All">All Return Statuses</option>
-            {RETURN_STATUSES.map((st) => (
-              <option key={st} value={st}>
-                Status: {st}
-              </option>
-            ))}
-          </select>
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[20px] font-semibold text-slate-900">
+            Client Directory
+          </h2>
+          <p className="text-[13px] text-slate-500 mt-0.5">
+            Create client records and manage contact details, staff assignments,
+            tax returns, and uploaded documents
+          </p>
         </div>
 
         {canEditClients && (
           <button
             type="button"
             onClick={openNewClientForm}
-            className="btn-caramel px-4 py-2.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 shrink-0"
+            className="crm-btn-primary h-8 px-3.5 rounded-md text-[12.5px] inline-flex items-center gap-1.5 self-start sm:self-center"
           >
-            <Plus className="w-4 h-4" />
-            <span>Add New Client</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Client</span>
           </button>
         )}
       </div>
 
-      {/* Create / Edit Client Inline Card */}
-      {editorClient && (
-        <div className="bg-white rounded-2xl p-6 border-2 border-caramel shadow-md space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-caramel-dark">
-                {isNewRecord
-                  ? "Step 1: Create Client & Open Tax Return"
-                  : "Update Client Record"}
-              </span>
-              <h3 className="text-xl font-bold text-slate-900">
-                {isNewRecord
-                  ? `New Client Record (${editorClient.reference})`
-                  : `Editing ${editorClient.fullName}`}
-              </h3>
+      {/* Filter Bar + Clients Data Table */}
+      <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="p-3.5 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1 max-w-3xl">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search name, ID, phone, email..."
+                className="crm-input pl-8"
+              />
             </div>
-            <button
-              type="button"
-              onClick={() => setEditorClient(null)}
-              className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
+
+            <select
+              value={staffFilter}
+              onChange={(e) => onStaffFilterChange(e.target.value)}
+              className="crm-input"
             >
-              <X className="w-5 h-5" />
-            </button>
+              <option value="all">All Assigned Staff</option>
+              {role === "employee" && (
+                <option value="mine">Assigned to Me</option>
+              )}
+              {staff.map((s) => (
+                <option key={s.id} value={s.id}>
+                  Staff: {s.name.replace(" (Admin)", "")}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={statusFilter}
+              onChange={(e) =>
+                setStatusFilter(e.target.value as ReturnStatus | "All")
+              }
+              className="crm-input"
+            >
+              <option value="All">All Return Statuses</option>
+              {RETURN_STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <form onSubmit={handleFormSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Full Name *
-                </label>
-                <input
-                  required
-                  type="text"
-                  placeholder="e.g. Jordan Hayes, RN"
-                  value={editorClient.fullName}
-                  onChange={(e) =>
-                    setEditorClient({
-                      ...editorClient,
-                      fullName: e.target.value,
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Assigned Staff Member *
-                </label>
-                <select
-                  value={editorClient.assignedStaffId}
-                  onChange={(e) =>
-                    setEditorClient({
-                      ...editorClient,
-                      assignedStaffId: e.target.value,
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 bg-white focus:outline-none focus:border-slate-900"
-                >
-                  {staff.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name.replace(" (Admin)", "")} ({s.roleTitle})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Email Address *
-                </label>
-                <input
-                  required
-                  type="email"
-                  placeholder="client@example.com"
-                  value={editorClient.email}
-                  onChange={(e) =>
-                    setEditorClient({ ...editorClient, email: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Phone Number *
-                </label>
-                <input
-                  required
-                  type="tel"
-                  placeholder="(430) 244-1818"
-                  value={editorClient.phone}
-                  onChange={(e) =>
-                    setEditorClient({ ...editorClient, phone: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Filing Status
-                </label>
-                <select
-                  value={editorClient.filingStatus}
-                  onChange={(e) =>
-                    setEditorClient({
-                      ...editorClient,
-                      filingStatus:
-                        e.target.value as ClientRecord["filingStatus"],
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 bg-white focus:outline-none focus:border-slate-900"
-                >
-                  <option value="Single">Single</option>
-                  <option value="Married Filing Jointly">
-                    Married Filing Jointly
-                  </option>
-                  <option value="Head of Household">Head of Household</option>
-                  <option value="Married Filing Separately">
-                    Married Filing Separately
-                  </option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Dependents
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  value={editorClient.dependents}
-                  onChange={(e) =>
-                    setEditorClient({
-                      ...editorClient,
-                      dependents: Number(e.target.value) || 0,
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Occupation / Role
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Registered Nurse (RN)"
-                  value={editorClient.occupation}
-                  onChange={(e) =>
-                    setEditorClient({
-                      ...editorClient,
-                      occupation: e.target.value,
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  SSN (Last 4 Masked)
-                </label>
-                <input
-                  type="text"
-                  placeholder="***-**-1234"
-                  value={editorClient.ssnMasked}
-                  onChange={(e) =>
-                    setEditorClient({
-                      ...editorClient,
-                      ssnMasked: e.target.value,
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-900"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Mailing Address
-                </label>
-                <input
-                  type="text"
-                  value={editorClient.address}
-                  onChange={(e) =>
-                    setEditorClient({
-                      ...editorClient,
-                      address: e.target.value,
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-900"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Preparer Notes
-                </label>
-                <input
-                  type="text"
-                  placeholder="W-2 sources, deductions, shift availability..."
-                  value={editorClient.notes}
-                  onChange={(e) =>
-                    setEditorClient({ ...editorClient, notes: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:border-slate-900"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setEditorClient(null)}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="btn-caramel px-5 py-2 rounded-xl text-sm font-bold"
-              >
-                {isNewRecord
-                  ? "Save Client & Open 2025 Return"
-                  : "Save Client Changes"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Master-Detail Split Layout */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* Left List: Client Roster */}
-        <div className="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-4 py-3.5 border-b border-slate-200 bg-[#F8F7F4] flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-              Client Directory ({filteredClients.length})
+          <div className="flex items-center gap-3 text-[12px] text-slate-500">
+            <span className="crm-num">
+              Showing{" "}
+              <strong className="text-slate-900">
+                {filteredClients.length}
+              </strong>{" "}
+              of {clients.length} clients
             </span>
-            {staffFilter !== "all" && (
+            {(staffFilter !== "all" || statusFilter !== "All" || search) && (
               <button
                 type="button"
-                onClick={() => onStaffFilterChange("all")}
-                className="text-xs font-semibold text-caramel-dark hover:underline"
+                onClick={() => {
+                  setSearch("");
+                  setStatusFilter("All");
+                  onStaffFilterChange("all");
+                }}
+                className="font-medium text-[#1B365D] hover:underline"
               >
-                Clear Filter
+                Reset
               </button>
             )}
           </div>
+        </div>
 
-          <div className="divide-y divide-slate-100 max-h-[680px] overflow-y-auto">
-            {filteredClients.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
-                <Users className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                No clients match the selected filters.
-              </div>
-            ) : (
-              filteredClients.map((client) => {
-                const isSelected = activeClient?.id === client.id;
-                const ret = getClientReturn(client.id);
-                const assigned = staff.find(
-                  (s) => s.id === client.assignedStaffId
-                );
-
-                return (
-                  <button
-                    key={client.id}
-                    type="button"
-                    onClick={() => onSelectClient(client.id)}
-                    className={`w-full p-4 text-left transition-colors flex items-start gap-3 ${
-                      isSelected
-                        ? "bg-amber-50/70 border-l-4 border-l-caramel"
-                        : "hover:bg-slate-50"
-                    }`}
+        {/* Full-Width High-Density Clients Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[880px] text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-500">
+                <th className="py-2.5 pl-4 pr-3">Ref ID</th>
+                <th className="py-2.5 px-3">Client Name</th>
+                <th className="py-2.5 px-3">Filing Profile</th>
+                <th className="py-2.5 px-3">Phone</th>
+                <th className="py-2.5 px-3">Assigned Staff</th>
+                <th className="py-2.5 px-3">2025 Stage</th>
+                <th className="py-2.5 px-3">Return Status</th>
+                <th className="py-2.5 pl-3 pr-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 text-[13px]">
+              {filteredClients.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={8}
+                    className="py-10 text-center text-[13px] text-slate-500"
                   >
-                    <span
-                      className={`w-10 h-10 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 ${
+                    No client records match the current search or filters.
+                  </td>
+                </tr>
+              ) : (
+                filteredClients.map((client) => {
+                  const isSelected = activeClient?.id === client.id;
+                  const ret = getClientReturn(client.id);
+
+                  return (
+                    <tr
+                      key={client.id}
+                      onClick={() => onSelectClient(client.id)}
+                      className={`cursor-pointer transition-colors ${
                         isSelected
-                          ? "bg-[#0F172A] text-caramel-light"
-                          : "bg-slate-100 text-slate-800"
+                          ? "bg-[#1B365D]/[0.05]"
+                          : "hover:bg-slate-50/80"
                       }`}
                     >
-                      {client.initials}
-                    </span>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-slate-900 truncate">
-                          {client.fullName}
-                        </p>
-                        <span className="text-[11px] font-semibold text-slate-400 shrink-0">
-                          {client.reference}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 truncate">
-                        {client.filingStatus} • Assigned:{" "}
-                        <span className="font-semibold text-slate-800">
-                          {assigned?.name.replace(" (Admin)", "") ||
-                            "Unassigned"}
-                        </span>
-                      </p>
-                      {ret && (
-                        <div className="pt-1">
-                          <ReturnStatusBadge status={ret.status} />
+                      <td className="py-3 pl-4 pr-3 align-middle crm-mono text-[12px] text-slate-500 whitespace-nowrap">
+                        {client.reference}
+                      </td>
+                      <td className="py-3 px-3 align-middle">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`w-7 h-7 rounded text-[11px] font-semibold flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? "bg-[#1B365D] text-white"
+                                : "bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            {client.initials}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-900 leading-tight">
+                              {client.fullName}
+                            </p>
+                            <p className="text-[11.5px] text-slate-500 truncate max-w-[200px]">
+                              {client.email}
+                            </p>
+                          </div>
                         </div>
-                      )}
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
+                      </td>
+                      <td className="py-3 px-3 align-middle text-[12.5px] text-slate-700">
+                        <span className="block">{client.filingStatus}</span>
+                        <span className="text-[11px] text-slate-400 crm-num">
+                          {client.dependents} dependent
+                          {client.dependents === 1 ? "" : "s"}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 align-middle crm-mono text-[12px] text-slate-700 whitespace-nowrap">
+                        {client.phone}
+                      </td>
+                      <td
+                        className="py-3 px-3 align-middle"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {role === "admin" ? (
+                          <select
+                            value={client.assignedStaffId}
+                            onChange={(e) =>
+                              onReassignClient(client.id, e.target.value)
+                            }
+                            className="h-7 px-2 rounded border border-slate-200 bg-white text-[12px] font-medium text-slate-800 focus:outline-none focus:border-[#1B365D]"
+                          >
+                            {staff.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name.replace(" (Admin)", "")}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span className="text-[12.5px] text-slate-700">
+                            {staff
+                              .find((s) => s.id === client.assignedStaffId)
+                              ?.name.replace(" (Admin)", "") || "Unassigned"}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 align-middle">
+                        {ret ? (
+                          <MiniStageProgress stage={ret.stage} />
+                        ) : (
+                          <span className="text-[12px] text-slate-400">-</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 align-middle">
+                        {ret ? (
+                          <ReturnStatusBadge status={ret.status} />
+                        ) : (
+                          <span className="text-[12px] text-slate-400">
+                            No Return
+                          </span>
+                        )}
+                      </td>
+                      <td
+                        className="py-3 pl-3 pr-4 align-middle text-right whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onSelectClient(client.id)}
+                            className="crm-btn-secondary px-2.5 py-1 rounded text-[12px]"
+                          >
+                            Details
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onPreviewClientPortal(client.id)}
+                            className="crm-btn-secondary px-2 py-1 rounded text-[12px] inline-flex items-center gap-1"
+                            title="Open Client Portal Preview"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            <span>Portal</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
+      </section>
 
-        {/* Right Workspace: Client 360 Detail */}
-        {activeClient && (
-          <div className="xl:col-span-8 space-y-5">
-            {/* Client Profile Header Card */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div className="flex items-start gap-4">
-                  <span className="w-14 h-14 rounded-2xl bg-[#0F172A] text-caramel-light font-bold text-base flex items-center justify-center shrink-0">
-                    {activeClient.initials}
+      {/* Selected Client Tabbed Record Inspector */}
+      {activeClient && (
+        <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+          {/* Client Inspector Header */}
+          <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/40">
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-md bg-[#1B365D] text-white text-[13px] font-semibold flex items-center justify-center shrink-0">
+                {activeClient.initials}
+              </span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-[16px] font-semibold text-slate-900">
+                    {activeClient.fullName}
+                  </h3>
+                  <span className="crm-mono text-[11.5px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                    {activeClient.reference}
                   </span>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-caramel-dark">
-                        {activeClient.reference}
-                      </span>
-                      <span className="text-slate-300">•</span>
-                      <span className="text-xs text-slate-500">
-                        Added {activeClient.createdDate}
-                      </span>
-                    </div>
-                    <h2 className="text-2xl font-bold text-slate-900 mt-0.5">
-                      {activeClient.fullName}
-                    </h2>
-                    <p className="text-sm text-slate-600">
-                      {activeClient.occupation || "Individual Tax Client"} •{" "}
-                      {activeClient.filingStatus} ({activeClient.dependents}{" "}
-                      dependent{activeClient.dependents === 1 ? "" : "s"})
-                    </p>
-                  </div>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {canEditClients && (
-                    <button
-                      type="button"
-                      onClick={() => openEditClientForm(activeClient)}
-                      className="px-3.5 py-2 rounded-xl border border-slate-300 hover:border-slate-900 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      <span>Edit Client</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onOpenClientMessage(activeClient.id)}
-                    className="px-3.5 py-2 rounded-xl border border-slate-300 hover:border-slate-900 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5 text-caramel-dark" />
-                    <span>Message</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onPreviewClientPortal(activeClient.id)}
-                    className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 text-caramel-light" />
-                    <span>View Client Portal</span>
-                  </button>
-                </div>
+                <p className="text-[12.5px] text-slate-500">
+                  {activeClient.occupation || "Individual Tax Client"} • Added{" "}
+                  <span className="crm-num">{activeClient.createdDate}</span>
+                </p>
               </div>
+            </div>
 
-              {/* Staff Assignment Bar */}
-              <div className="rounded-xl bg-[#F8F7F4] border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-sm">
-                  <UserCheck className="w-4 h-4 text-caramel-dark shrink-0" />
-                  <span className="text-slate-700">Assigned Office Staff:</span>
-                  <strong className="text-slate-900">
-                    {staff
-                      .find((s) => s.id === activeClient.assignedStaffId)
-                      ?.name.replace(" (Admin)", "") || "Unassigned"}
-                  </strong>
-                </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {canEditClients && (
+                <button
+                  type="button"
+                  onClick={() => openEditClientForm(activeClient)}
+                  className="crm-btn-secondary h-8 px-3 rounded-md text-[12px] inline-flex items-center gap-1.5"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit Profile</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onOpenClientMessage(activeClient.id)}
+                className="crm-btn-secondary h-8 px-3 rounded-md text-[12px] inline-flex items-center gap-1.5"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>Messages</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onPreviewClientPortal(activeClient.id)}
+                className="crm-btn-primary h-8 px-3 rounded-md text-[12px] inline-flex items-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Client Portal View</span>
+              </button>
+            </div>
+          </div>
 
-                {role === "admin" && (
-                  <div className="flex items-center gap-2">
-                    <label className="text-xs font-semibold text-slate-600">
-                      Reassign:
-                    </label>
-                    <select
-                      value={activeClient.assignedStaffId}
-                      onChange={(e) =>
-                        onReassignClient(activeClient.id, e.target.value)
-                      }
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900"
-                    >
-                      {staff.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name.replace(" (Admin)", "")} ({s.roleTitle})
-                        </option>
-                      ))}
-                    </select>
+          {/* Clean Underline Tabs */}
+          <div className="px-5 border-b border-slate-200 flex items-center gap-6 overflow-x-auto text-[13px]">
+            {[
+              { id: "overview", label: "Overview & Profile" },
+              {
+                id: "return",
+                label: `Tax Return (${
+                  activeReturn ? `Step ${activeReturn.stage}/5` : "None"
+                })`,
+              },
+              {
+                id: "documents",
+                label: `Documents (${activeDocs.length})`,
+              },
+              {
+                id: "history",
+                label: `Prior Returns & Audit Log (${activeLogs.length})`,
+              },
+            ].map((tab) => {
+              const active = detailTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setDetailTab(tab.id as typeof detailTab)}
+                  className={`py-2.5 border-b-2 font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? "border-[#1B365D] text-[#1B365D] font-semibold"
+                      : "border-transparent text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tab Body */}
+          <div className="p-5">
+            {detailTab === "overview" && (
+              <div className="space-y-4">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 text-[13px]">
+                  <div>
+                    <dt className="text-[11.5px] font-medium text-slate-500">
+                      Email Address
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-slate-900 break-all">
+                      {activeClient.email}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11.5px] font-medium text-slate-500">
+                      Phone Number
+                    </dt>
+                    <dd className="mt-0.5 crm-mono text-slate-900">
+                      {activeClient.phone}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11.5px] font-medium text-slate-500">
+                      SSN (Masked) &amp; Date of Birth
+                    </dt>
+                    <dd className="mt-0.5 crm-mono text-slate-900">
+                      {activeClient.ssnMasked} • {activeClient.dateOfBirth}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11.5px] font-medium text-slate-500">
+                      Filing Status &amp; Dependents
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-slate-900">
+                      {activeClient.filingStatus} ({activeClient.dependents})
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-[11.5px] font-medium text-slate-500">
+                      Mailing Address
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-slate-900">
+                      {activeClient.address}
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-[11.5px] font-medium text-slate-500">
+                      Assigned Staff Preparer
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-slate-900">
+                      {staff
+                        .find((s) => s.id === activeClient.assignedStaffId)
+                        ?.name.replace(" (Admin)", "") || "Unassigned"}
+                    </dd>
+                  </div>
+                </dl>
+
+                {activeClient.notes && (
+                  <div className="pt-3 border-t border-slate-100 text-[12.5px] text-slate-600">
+                    <span className="font-semibold text-slate-800">
+                      Preparer Notes:
+                    </span>{" "}
+                    {activeClient.notes}
                   </div>
                 )}
               </div>
+            )}
 
-              {/* Contact & Personal Tax Information Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                <div className="rounded-xl border border-slate-200 p-3">
-                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-caramel-dark" /> Email
-                  </span>
-                  <p className="mt-1 font-semibold text-slate-900 break-all">
-                    {activeClient.email}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-slate-200 p-3">
-                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-caramel-dark" /> Phone
-                  </span>
-                  <p className="mt-1 font-semibold text-slate-900">
-                    {activeClient.phone}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-slate-200 p-3">
-                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
-                    <Shield className="w-3.5 h-3.5 text-caramel-dark" /> SSN &amp;
-                    DOB
-                  </span>
-                  <p className="mt-1 font-semibold text-slate-900">
-                    {activeClient.ssnMasked} • DOB {activeClient.dateOfBirth}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-slate-200 p-3 sm:col-span-2">
-                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-caramel-dark" /> Mailing
-                    Address
-                  </span>
-                  <p className="mt-1 font-semibold text-slate-900">
-                    {activeClient.address}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-slate-200 p-3">
-                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-caramel-dark" />{" "}
-                    Filing Profile
-                  </span>
-                  <p className="mt-1 font-semibold text-slate-900">
-                    {activeClient.filingStatus} • {activeClient.dependents} Dep.
-                  </p>
-                </div>
-              </div>
+            {detailTab === "return" && (
+              <div className="space-y-4">
+                {activeReturn ? (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[14px] font-semibold text-slate-900">
+                          {activeReturn.taxYear} {activeReturn.returnType}
+                        </p>
+                        <p className="text-[12px] text-slate-500">
+                          Estimated Outcome:{" "}
+                          <strong className="text-slate-800">
+                            {activeReturn.estimatedOutcome}
+                          </strong>{" "}
+                          • Updated {activeReturn.lastUpdated}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <ReturnStatusBadge status={activeReturn.status} />
+                        <button
+                          type="button"
+                          onClick={() => onNavigate("returns")}
+                          className="crm-btn-secondary h-8 px-3 rounded text-[12px]"
+                        >
+                          Open Full Workpaper
+                        </button>
+                      </div>
+                    </div>
 
-              {activeClient.notes && (
-                <div className="rounded-xl bg-amber-50/60 border border-amber-200/80 p-3.5 text-xs text-slate-800">
-                  <strong className="text-slate-900">Office Notes:</strong>{" "}
-                  {activeClient.notes}
-                </div>
-              )}
-            </div>
-
-            {/* Active Tax Return & 5-Step Progress Card */}
-            {activeReturn && (
-              <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-caramel-dark">
-                      {activeReturn.taxYear} US Individual Tax Return
-                    </span>
-                    <h3 className="text-lg font-bold text-slate-900">
-                      {activeReturn.returnType}
-                    </h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <ReturnStatusBadge status={activeReturn.status} />
-                    <button
-                      type="button"
-                      onClick={() => onNavigate("returns")}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-900 text-xs font-semibold text-slate-800"
-                    >
-                      Edit Return Details
-                    </button>
-                  </div>
-                </div>
-
-                <FiveStepReturnTracker
-                  currentStage={activeReturn.stage}
-                  compact
-                  onSelectStage={(stage) =>
-                    onUpdateReturnStage(activeReturn.id, stage)
-                  }
-                />
-                <p className="text-[11px] text-slate-500">
-                  Click any step above to update this client&apos;s tax return
-                  stage and log the change automatically.
-                </p>
+                    <FiveStepReturnTracker
+                      currentStage={activeReturn.stage}
+                      compact
+                      onSelectStage={(stage) =>
+                        onUpdateReturnStage(activeReturn.id, stage)
+                      }
+                    />
+                    <p className="text-[11.5px] text-slate-400">
+                      Click any step above to advance or update the client&apos;s
+                      return workflow stage.
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-[13px] text-slate-500">
+                    No active tax return opened for this client.
+                  </p>
+                )}
               </div>
             )}
 
-            {/* Related Documents & Previous Returns */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              {/* Related Documents */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+            {detailTab === "documents" && (
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <FolderOpen className="w-4 h-4 text-caramel-dark" />
-                    <span>Related Documents ({activeDocs.length})</span>
-                  </h3>
+                  <p className="text-[12.5px] text-slate-500">
+                    Tax records associated with {activeClient.fullName}
+                  </p>
                   <button
                     type="button"
                     onClick={() => onNavigate("documents")}
-                    className="text-xs font-bold text-caramel-dark hover:underline"
+                    className="text-[12px] font-medium text-[#1B365D] hover:underline"
                   >
-                    Manage All
+                    Manage in Documents
                   </button>
                 </div>
 
                 {activeDocs.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-4">
-                    No documents uploaded for this client yet.
+                  <p className="text-[13px] text-slate-500 py-4">
+                    No documents uploaded yet.
                   </p>
                 ) : (
-                  <div className="space-y-2.5">
-                    {activeDocs.map((doc) => (
-                      <div
-                        key={doc.id}
-                        className="p-3 rounded-xl bg-[#F8F7F4] border border-slate-200 flex items-center justify-between gap-2"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 truncate">
+                  <table className="w-full text-left border-collapse text-[12.5px]">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                        <th className="py-2 pr-3">Document File</th>
+                        <th className="py-2 px-3">Category</th>
+                        <th className="py-2 px-3">Uploaded</th>
+                        <th className="py-2 pl-3 text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {activeDocs.map((doc) => (
+                        <tr key={doc.id}>
+                          <td className="py-2.5 pr-3 font-medium text-slate-900">
                             {doc.name}
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {doc.category} • {doc.uploadedAt}
-                          </p>
-                        </div>
-                        <DocumentStatusBadge status={doc.status} />
-                      </div>
-                    ))}
-                  </div>
+                          </td>
+                          <td className="py-2.5 px-3 text-slate-600">
+                            {doc.category}
+                          </td>
+                          <td className="py-2.5 px-3 text-slate-500 crm-num">
+                            {doc.uploadedAt}
+                          </td>
+                          <td className="py-2.5 pl-3 text-right">
+                            <DocumentStatusBadge status={doc.status} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 )}
               </div>
+            )}
 
-              {/* Previous Returns & Update Log */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            {detailTab === "history" && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 mb-3">
-                    <FileText className="w-4 h-4 text-caramel-dark" />
-                    <span>Previous Returns</span>
-                  </h3>
+                  <h4 className="text-[12px] font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
+                    Previous Tax Returns
+                  </h4>
                   {activeClient.priorReturns.length === 0 ? (
-                    <p className="text-xs text-slate-500">
-                      First-year client record (no prior returns on file).
+                    <p className="text-[12.5px] text-slate-500">
+                      No prior-year returns recorded.
                     </p>
                   ) : (
-                    <div className="space-y-2">
+                    <div className="divide-y divide-slate-200 border border-slate-200 rounded-md">
                       {activeClient.priorReturns.map((pr) => (
                         <div
                           key={pr.taxYear}
-                          className="p-3 rounded-xl bg-[#F8F7F4] border border-slate-200 flex items-center justify-between text-xs"
+                          className="px-3.5 py-2.5 flex items-center justify-between text-[12.5px]"
                         >
                           <div>
-                            <span className="font-bold text-slate-900">
-                              {pr.taxYear} • {pr.formType}
+                            <span className="crm-mono font-semibold text-slate-900">
+                              {pr.taxYear}
+                            </span>{" "}
+                            <span className="text-slate-600">
+                              • {pr.formType}
                             </span>
-                            <p className="text-slate-600 mt-0.5">{pr.outcome}</p>
+                            <p className="text-[11.5px] text-slate-500">
+                              {pr.outcome}
+                            </p>
                           </div>
-                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium">
                             {pr.status}
                           </span>
                         </div>
@@ -817,18 +713,17 @@ export default function ClientsSection({
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-slate-100">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5 mb-2.5">
-                    <History className="w-3.5 h-3.5 text-caramel-dark" />
-                    <span>Return Update History</span>
+                <div>
+                  <h4 className="text-[12px] font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
+                    Return Audit Log
                   </h4>
-                  <div className="space-y-2">
-                    {activeLogs.slice(0, 3).map((l) => (
+                  <div className="space-y-2.5">
+                    {activeLogs.map((l) => (
                       <div
                         key={l.id}
-                        className="text-xs text-slate-700 border-l-2 border-caramel pl-3 py-0.5"
+                        className="border-l-2 border-slate-300 pl-3 text-[12.5px]"
                       >
-                        <p>{l.summary}</p>
+                        <p className="text-slate-800">{l.summary}</p>
                         <p className="text-[11px] text-slate-400">
                           {l.actorName} • {l.timestamp}
                         </p>
@@ -837,10 +732,250 @@ export default function ClientsSection({
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
-        )}
-      </div>
+        </section>
+      )}
+
+      {/* Centered Enterprise Modal for Add / Edit Client */}
+      {editorClient && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg border border-slate-200 shadow-xl max-w-2xl w-full overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 className="text-[15px] font-semibold text-slate-900">
+                  {isNewRecord
+                    ? `New Client Record (${editorClient.reference})`
+                    : `Edit Client Profile • ${editorClient.reference}`}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditorClient(null)}
+                className="p-1 rounded text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleFormSubmit} className="p-5 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    placeholder="Jordan Hayes, RN"
+                    value={editorClient.fullName}
+                    onChange={(e) =>
+                      setEditorClient({
+                        ...editorClient,
+                        fullName: e.target.value,
+                      })
+                    }
+                    className="crm-input"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Assigned Staff Member *
+                  </label>
+                  <select
+                    value={editorClient.assignedStaffId}
+                    onChange={(e) =>
+                      setEditorClient({
+                        ...editorClient,
+                        assignedStaffId: e.target.value,
+                      })
+                    }
+                    className="crm-input"
+                  >
+                    {staff.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name.replace(" (Admin)", "")} ({s.roleTitle})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Email Address *
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    placeholder="client@example.com"
+                    value={editorClient.email}
+                    onChange={(e) =>
+                      setEditorClient({
+                        ...editorClient,
+                        email: e.target.value,
+                      })
+                    }
+                    className="crm-input"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Phone Number *
+                  </label>
+                  <input
+                    required
+                    type="tel"
+                    placeholder="(430) 244-1818"
+                    value={editorClient.phone}
+                    onChange={(e) =>
+                      setEditorClient({
+                        ...editorClient,
+                        phone: e.target.value,
+                      })
+                    }
+                    className="crm-input"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Filing Status
+                  </label>
+                  <select
+                    value={editorClient.filingStatus}
+                    onChange={(e) =>
+                      setEditorClient({
+                        ...editorClient,
+                        filingStatus:
+                          e.target.value as ClientRecord["filingStatus"],
+                      })
+                    }
+                    className="crm-input"
+                  >
+                    <option value="Single">Single</option>
+                    <option value="Married Filing Jointly">
+                      Married Filing Jointly
+                    </option>
+                    <option value="Head of Household">Head of Household</option>
+                    <option value="Married Filing Separately">
+                      Married Filing Separately
+                    </option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                      Dependents
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={editorClient.dependents}
+                      onChange={(e) =>
+                        setEditorClient({
+                          ...editorClient,
+                          dependents: Number(e.target.value) || 0,
+                        })
+                      }
+                      className="crm-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                      SSN (Masked)
+                    </label>
+                    <input
+                      type="text"
+                      value={editorClient.ssnMasked}
+                      onChange={(e) =>
+                        setEditorClient({
+                          ...editorClient,
+                          ssnMasked: e.target.value,
+                        })
+                      }
+                      className="crm-input crm-mono"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Occupation
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Registered Nurse (RN)"
+                    value={editorClient.occupation}
+                    onChange={(e) =>
+                      setEditorClient({
+                        ...editorClient,
+                        occupation: e.target.value,
+                      })
+                    }
+                    className="crm-input"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Mailing Address
+                  </label>
+                  <input
+                    type="text"
+                    value={editorClient.address}
+                    onChange={(e) =>
+                      setEditorClient({
+                        ...editorClient,
+                        address: e.target.value,
+                      })
+                    }
+                    className="crm-input"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Office Notes
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="W-2 count, healthcare deductions, notes..."
+                    value={editorClient.notes}
+                    onChange={(e) =>
+                      setEditorClient({
+                        ...editorClient,
+                        notes: e.target.value,
+                      })
+                    }
+                    className="crm-input"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditorClient(null)}
+                  className="crm-btn-secondary h-8 px-3.5 rounded-md text-[12.5px]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="crm-btn-primary h-8 px-4 rounded-md text-[12.5px]"
+                >
+                  {isNewRecord
+                    ? "Create Client & Open Return"
+                    : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

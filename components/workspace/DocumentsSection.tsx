@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  FilePlus2,
-  FileText,
-  Send,
-  Upload,
-  X,
-} from "lucide-react";
+import { FileText, Send, Upload, X } from "lucide-react";
 import {
   ClientDocument,
   ClientRecord,
@@ -98,244 +90,146 @@ export default function DocumentsSection({
 
   return (
     <div className="space-y-5">
-      {/* Top Filters & Actions */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
-          <select
-            value={clientFilter}
-            onChange={(e) => setClientFilter(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white"
-          >
-            <option value="all">All Clients</option>
-            {clients.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.fullName}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={categoryFilter}
-            onChange={(e) =>
-              setCategoryFilter(e.target.value as DocumentCategory | "all")
-            }
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white"
-          >
-            <option value="all">All Document Types</option>
-            {CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(e.target.value as DocumentStatus | "all")
-            }
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white"
-          >
-            <option value="all">All Review Statuses</option>
-            <option value="Received">Received</option>
-            <option value="Verified">Verified</option>
-            <option value="Needs Attention">Needs Attention</option>
-            <option value="Requested">Requested / Missing</option>
-          </select>
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[20px] font-semibold text-slate-900">
+            Client Documents
+          </h2>
+          <p className="text-[13px] text-slate-500 mt-0.5">
+            Organise W-2s, 1099s, identification, and supporting tax records
+            received from clients
+          </p>
         </div>
 
         {canReview && (
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 self-start sm:self-center">
             <button
               type="button"
               onClick={() => setModalMode("request")}
-              className="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:border-slate-900 text-xs sm:text-sm font-semibold text-slate-800 inline-flex items-center gap-1.5"
+              className="crm-btn-secondary h-8 px-3 rounded-md text-[12.5px] inline-flex items-center gap-1.5"
             >
-              <Send className="w-4 h-4 text-caramel-dark" />
+              <Send className="w-3.5 h-3.5" />
               <span>Request Missing Doc</span>
             </button>
             <button
               type="button"
               onClick={() => setModalMode("upload")}
-              className="btn-caramel px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
+              className="crm-btn-primary h-8 px-3.5 rounded-md text-[12.5px] inline-flex items-center gap-1.5"
             >
-              <Upload className="w-4 h-4" />
+              <Upload className="w-3.5 h-3.5" />
               <span>Upload Document</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Upload or Request Modal Card */}
-      {modalMode && (
-        <div className="bg-white rounded-2xl p-6 border-2 border-caramel shadow-md space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <div className="flex items-center gap-2">
-              <FilePlus2 className="w-5 h-5 text-caramel-dark" />
-              <h3 className="text-lg font-bold text-slate-900">
-                {modalMode === "request"
-                  ? "Request Missing Document from Client"
-                  : "Upload / Log Client Tax Document"}
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={() => setModalMode(null)}
-              className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+      {/* Filters + Documents Table */}
+      <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="p-3.5 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1 max-w-2xl">
+            <select
+              value={clientFilter}
+              onChange={(e) => setClientFilter(e.target.value)}
+              className="crm-input"
             >
-              <X className="w-5 h-5" />
-            </button>
+              <option value="all">All Clients</option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.fullName}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={categoryFilter}
+              onChange={(e) =>
+                setCategoryFilter(e.target.value as DocumentCategory | "all")
+              }
+              className="crm-input"
+            >
+              <option value="all">All Categories</option>
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={statusFilter}
+              onChange={(e) =>
+                setStatusFilter(e.target.value as DocumentStatus | "all")
+              }
+              className="crm-input"
+            >
+              <option value="all">All Review Statuses</option>
+              <option value="Received">Received</option>
+              <option value="Verified">Verified</option>
+              <option value="Needs Attention">Needs Attention</option>
+              <option value="Requested">Requested</option>
+            </select>
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm"
-          >
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Client *
-              </label>
-              <select
-                value={docForm.clientId}
-                onChange={(e) =>
-                  setDocForm({ ...docForm, clientId: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900"
-              >
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.fullName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Document Name / Description *
-              </label>
-              <input
-                required
-                type="text"
-                placeholder={
-                  modalMode === "request"
-                    ? "e.g. 2025 Employer W-2 Statement"
-                    : "e.g. 2025_Form_1040_Review_Draft.pdf"
-                }
-                value={docForm.name}
-                onChange={(e) =>
-                  setDocForm({ ...docForm, name: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Category
-              </label>
-              <select
-                value={docForm.category}
-                onChange={(e) =>
-                  setDocForm({
-                    ...docForm,
-                    category: e.target.value as DocumentCategory,
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900"
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Notes for Client / Team
-              </label>
-              <input
-                type="text"
-                placeholder="Optional note..."
-                value={docForm.notes}
-                onChange={(e) =>
-                  setDocForm({ ...docForm, notes: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
-              />
-            </div>
-
-            <div className="sm:col-span-2 lg:col-span-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setModalMode(null)}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="btn-caramel px-5 py-2 rounded-xl text-xs font-bold"
-              >
-                {modalMode === "request"
-                  ? "Send Request & Create Follow-Up Task"
-                  : "Save Document Record"}
-              </button>
-            </div>
-          </form>
+          <span className="text-[12px] text-slate-500 crm-num">
+            {filteredDocs.length} document{filteredDocs.length === 1 ? "" : "s"}
+          </span>
         </div>
-      )}
 
-      {/* Organised Document Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] text-left">
+          <table className="w-full min-w-[820px] text-left border-collapse">
             <thead>
-              <tr className="bg-[#F8F7F4] border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                <th className="px-5 py-3.5">Document</th>
-                <th className="px-4 py-3.5">Client</th>
-                <th className="px-4 py-3.5">Category</th>
-                <th className="px-4 py-3.5">Received / Date</th>
-                <th className="px-4 py-3.5">Status</th>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-500">
+                <th className="py-2.5 pl-4 pr-3">File Name</th>
+                <th className="py-2.5 px-3">Client</th>
+                <th className="py-2.5 px-3">Category</th>
+                <th className="py-2.5 px-3">Date</th>
+                <th className="py-2.5 px-3 text-right">Size</th>
+                <th className="py-2.5 px-3">Status</th>
                 {canReview && (
-                  <th className="px-5 py-3.5 text-right">Review Actions</th>
+                  <th className="py-2.5 pl-3 pr-4 text-right">Review</th>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-slate-200 text-[13px]">
               {filteredDocs.map((doc) => (
-                <tr key={doc.id} className="hover:bg-slate-50/70">
-                  <td className="px-5 py-4">
-                    <div className="flex items-start gap-3">
-                      <FileText className="w-4 h-4 text-caramel-dark shrink-0 mt-0.5" />
+                <tr
+                  key={doc.id}
+                  className="hover:bg-slate-50/70 transition-colors"
+                >
+                  <td className="py-3 pl-4 pr-3 align-middle">
+                    <div className="flex items-start gap-2.5">
+                      <FileText className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-bold text-slate-900 text-xs sm:text-sm">
-                          {doc.name}
-                        </p>
+                        <p className="font-medium text-slate-900">{doc.name}</p>
                         {doc.notes && (
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="text-[11.5px] text-slate-500 mt-0.5">
                             {doc.notes}
                           </p>
                         )}
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-4 font-semibold text-slate-800 text-xs sm:text-sm">
+                  <td className="py-3 px-3 align-middle font-medium text-slate-800">
                     {getClientName(doc.clientId)}
                   </td>
-                  <td className="px-4 py-4 text-xs text-slate-600">
-                    {doc.category} ({doc.taxYear})
+                  <td className="py-3 px-3 align-middle text-[12.5px] text-slate-600">
+                    {doc.category}{" "}
+                    <span className="crm-mono text-[11px] text-slate-400">
+                      ({doc.taxYear})
+                    </span>
                   </td>
-                  <td className="px-4 py-4 text-xs text-slate-600">
-                    {doc.uploadedAt} • {doc.size}
+                  <td className="py-3 px-3 align-middle text-[12px] text-slate-600 crm-num">
+                    {doc.uploadedAt}
                   </td>
-                  <td className="px-4 py-4">
+                  <td className="py-3 px-3 align-middle text-right crm-mono text-[12px] text-slate-500">
+                    {doc.size}
+                  </td>
+                  <td className="py-3 px-3 align-middle">
                     <DocumentStatusBadge status={doc.status} />
                   </td>
                   {canReview && (
-                    <td className="px-5 py-4 text-right">
+                    <td className="py-3 pl-3 pr-4 align-middle text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
                         {doc.status !== "Verified" && (
                           <button
@@ -343,10 +237,9 @@ export default function DocumentsSection({
                             onClick={() =>
                               onUpdateDocumentStatus(doc.id, "Verified")
                             }
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1"
+                            className="crm-btn-secondary px-2.5 py-1 rounded text-[12px]"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Verify</span>
+                            Verify
                           </button>
                         )}
                         {doc.status !== "Needs Attention" && (
@@ -355,10 +248,9 @@ export default function DocumentsSection({
                             onClick={() =>
                               onUpdateDocumentStatus(doc.id, "Needs Attention")
                             }
-                            className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold inline-flex items-center gap-1"
+                            className="crm-btn-secondary px-2.5 py-1 rounded text-[12px]"
                           >
-                            <AlertTriangle className="w-3.5 h-3.5" />
-                            <span>Flag</span>
+                            Flag
                           </button>
                         )}
                       </div>
@@ -369,7 +261,141 @@ export default function DocumentsSection({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
+
+      {/* Centered Modal for Upload or Request */}
+      {modalMode && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-900">
+                {modalMode === "request"
+                  ? "Request Missing Document from Client"
+                  : "Upload Client Tax Document"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalMode(null)}
+                className="p-1 text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+              <div>
+                <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                  Client *
+                </label>
+                <select
+                  value={docForm.clientId}
+                  onChange={(e) =>
+                    setDocForm({ ...docForm, clientId: e.target.value })
+                  }
+                  className="crm-input"
+                >
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.fullName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                  Document Name / Description *
+                </label>
+                <input
+                  required
+                  type="text"
+                  placeholder={
+                    modalMode === "request"
+                      ? "2025 Employer Form W-2"
+                      : "2025_Form_1040_Review_Summary.pdf"
+                  }
+                  value={docForm.name}
+                  onChange={(e) =>
+                    setDocForm({ ...docForm, name: e.target.value })
+                  }
+                  className="crm-input"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Category
+                  </label>
+                  <select
+                    value={docForm.category}
+                    onChange={(e) =>
+                      setDocForm({
+                        ...docForm,
+                        category: e.target.value as DocumentCategory,
+                      })
+                    }
+                    className="crm-input"
+                  >
+                    {CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Tax Year
+                  </label>
+                  <input
+                    type="text"
+                    value={docForm.taxYear}
+                    onChange={(e) =>
+                      setDocForm({ ...docForm, taxYear: e.target.value })
+                    }
+                    className="crm-input crm-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                  Notes (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Instructions for client or reviewer..."
+                  value={docForm.notes}
+                  onChange={(e) =>
+                    setDocForm({ ...docForm, notes: e.target.value })
+                  }
+                  className="crm-input"
+                />
+              </div>
+
+              <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setModalMode(null)}
+                  className="crm-btn-secondary h-8 px-3.5 rounded-md text-[12.5px]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="crm-btn-primary h-8 px-4 rounded-md text-[12.5px]"
+                >
+                  {modalMode === "request"
+                    ? "Send Request & Add Task"
+                    : "Save Document"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,15 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   AlertCircle,
-  CheckCircle2,
+  Check,
   FileText,
-  FolderOpen,
-  MessageSquare,
   Save,
   Send,
-  ShieldCheck,
   UploadCloud,
-  User,
 } from "lucide-react";
 import {
   ClientDocument,
@@ -62,35 +58,19 @@ export default function ClientPortalView({
     setInfoDraft({ ...client });
   }, [client]);
 
-  // Exact 4 sections from Section 3: Client Portal of Approved Outline
   const tabs: Array<{
     id: ClientPortalSection;
     label: string;
-    icon: typeof User;
-    badge?: number;
+    count?: number;
   }> = [
-    {
-      id: "my-tax-return",
-      label: "My Tax Return",
-      icon: FileText,
-    },
+    { id: "my-tax-return", label: "My Tax Return" },
     {
       id: "tax-documents",
       label: "Tax Documents",
-      icon: FolderOpen,
-      badge: documents.length,
+      count: documents.length,
     },
-    {
-      id: "my-information",
-      label: "My Information",
-      icon: User,
-    },
-    {
-      id: "messages",
-      label: "Messages",
-      icon: MessageSquare,
-      badge: messages.length,
-    },
+    { id: "my-information", label: "My Information" },
+    { id: "messages", label: "Messages", count: messages.length },
   ];
 
   const handleSaveInfo = (e: React.FormEvent) => {
@@ -132,272 +112,261 @@ export default function ClientPortalView({
   );
 
   return (
-    <div className="space-y-6">
-      {/* Client Welcome Card */}
-      <div className="rounded-2xl bg-[#0F172A] text-white p-6 sm:p-7 border border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-caramel-light">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Private Client Portal • {client.reference}</span>
-          </div>
-          <h2 className="text-2xl font-bold">{client.fullName}</h2>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
-            {welcomeNote}
-          </p>
-        </div>
-        {taxReturn && (
-          <div className="bg-white/10 border border-white/15 rounded-xl px-4 py-3 shrink-0 text-left sm:text-right">
-            <p className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">
-              {taxReturn.taxYear} Return Status
-            </p>
-            <p className="text-base font-bold text-caramel-light mt-0.5">
-              {taxReturn.status}
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* 4 Approved Client Portal Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
-                active
-                  ? "bg-white border-2 border-caramel shadow-sm text-slate-900"
-                  : "bg-white border-slate-200 hover:border-slate-400 text-slate-700"
-              }`}
-            >
-              <span className="flex items-center gap-2.5 font-bold text-xs sm:text-sm">
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? "text-caramel-dark" : "text-slate-400"
-                  }`}
-                />
-                <span>{tab.label}</span>
-              </span>
-              {typeof tab.badge === "number" && (
-                <span className="px-2 py-0.5 rounded-full bg-[#F8F7F4] border border-slate-200 text-xs font-bold text-slate-800">
-                  {tab.badge}
+    <div className="space-y-5">
+      {/* Clean White Client Portal Header */}
+      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-md bg-[#1B365D] text-white text-[13px] font-semibold flex items-center justify-center shrink-0">
+              {client.initials}
+            </span>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-[17px] font-semibold text-slate-900">
+                  {client.fullName}
+                </h2>
+                <span className="crm-mono text-[11.5px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                  {client.reference}
                 </span>
-              )}
-            </button>
-          );
-        })}
+              </div>
+              <p className="text-[12.5px] text-slate-500 mt-0.5">
+                {welcomeNote}
+              </p>
+            </div>
+          </div>
+
+          {taxReturn && (
+            <div className="shrink-0">
+              <ReturnStatusBadge status={taxReturn.status} />
+            </div>
+          )}
+        </div>
+
+        {/* Clean 4-Tab Horizontal Navigation */}
+        <div className="px-5 border-t border-slate-200 bg-slate-50/50 flex items-center gap-6 overflow-x-auto text-[13px]">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`py-3 border-b-2 whitespace-nowrap transition-colors ${
+                  active
+                    ? "border-[#1B365D] text-[#1B365D] font-semibold"
+                    : "border-transparent text-slate-500 hover:text-slate-800 font-medium"
+                }`}
+              >
+                {tab.label}
+                {typeof tab.count === "number" && (
+                  <span className="crm-mono text-[11px] text-slate-400 ml-1.5">
+                    ({tab.count})
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* SECTION 1: MY TAX RETURN */}
+      {/* TAB 1: MY TAX RETURN */}
       {activeTab === "my-tax-return" && (
-        <div className="space-y-5">
+        <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
           {taxReturn ? (
             <>
-              <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-caramel-dark">
-                      {taxReturn.taxYear} US Individual Tax Return
-                    </span>
-                    <h3 className="text-xl font-bold text-slate-900 mt-0.5">
-                      {taxReturn.returnType}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Last updated {taxReturn.lastUpdated}
-                    </p>
-                  </div>
-                  <ReturnStatusBadge status={taxReturn.status} />
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                  <span className="crm-mono text-[11px] uppercase text-slate-400">
+                    Tax Year {taxReturn.taxYear}
+                  </span>
+                  <h3 className="text-[16px] font-semibold text-slate-900">
+                    {taxReturn.returnType}
+                  </h3>
                 </div>
+                <span className="text-[12px] text-slate-500 crm-num">
+                  Updated {taxReturn.lastUpdated}
+                </span>
+              </div>
 
-                {/* 5-Step Progress */}
-                <FiveStepReturnTracker currentStage={taxReturn.stage} />
+              <FiveStepReturnTracker currentStage={taxReturn.stage} />
 
-                {/* Action Requested by Office */}
-                <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-4 flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-caramel-dark shrink-0 mt-0.5" />
-                  <div className="space-y-1 text-sm">
-                    <p className="font-bold text-slate-900">
-                      Next Action Requested by BNT Office
-                    </p>
-                    <p className="text-slate-700">
-                      {taxReturn.clientActionRequested}
-                    </p>
-                  </div>
+              <div className="rounded-md bg-amber-50/70 border border-amber-200 p-3.5 flex items-start gap-2.5 text-[13px]">
+                <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-slate-900">
+                    Action Requested by BNT Office
+                  </p>
+                  <p className="text-slate-700 mt-0.5">
+                    {taxReturn.clientActionRequested}
+                  </p>
                 </div>
+              </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1 text-sm">
-                  <div className="rounded-xl bg-[#F8F7F4] border border-slate-200 p-4">
-                    <span className="text-xs font-semibold text-slate-500">
-                      Estimated Outcome
-                    </span>
-                    <p className="text-base font-bold text-slate-900 mt-1">
-                      {taxReturn.estimatedOutcome}
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-[#F8F7F4] border border-slate-200 p-4">
-                    <span className="text-xs font-semibold text-slate-500">
-                      Filing Status
-                    </span>
-                    <p className="text-base font-bold text-slate-900 mt-1">
-                      {taxReturn.filingOutcome}
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-[#F8F7F4] border border-slate-200 p-4">
-                    <span className="text-xs font-semibold text-slate-500">
-                      Flat-Fee Invoice Status
-                    </span>
-                    <p className="text-base font-bold text-slate-900 mt-1">
-                      {invoices[0]
-                        ? `$${invoices[0].amount} • ${invoices[0].status}`
-                        : taxReturn.paymentStatus}
-                    </p>
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border border-slate-200 rounded-lg">
+                <div className="p-3.5">
+                  <span className="text-[11.5px] font-medium text-slate-500">
+                    Estimated Outcome
+                  </span>
+                  <p className="mt-1 text-[14px] font-semibold text-slate-900">
+                    {taxReturn.estimatedOutcome}
+                  </p>
+                </div>
+                <div className="p-3.5">
+                  <span className="text-[11.5px] font-medium text-slate-500">
+                    Filing Progress
+                  </span>
+                  <p className="mt-1 text-[14px] font-semibold text-slate-900">
+                    {taxReturn.filingOutcome}
+                  </p>
+                </div>
+                <div className="p-3.5">
+                  <span className="text-[11.5px] font-medium text-slate-500">
+                    Service Fee Status
+                  </span>
+                  <p className="mt-1 text-[14px] font-semibold text-slate-900 crm-mono">
+                    {invoices[0]
+                      ? `$${invoices[0].amount}.00 • ${invoices[0].status}`
+                      : taxReturn.paymentStatus}
+                  </p>
                 </div>
               </div>
             </>
           ) : (
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center text-sm text-slate-600">
-              Your tax return is being set up by our Rusk, TX office.
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* SECTION 2: TAX DOCUMENTS */}
-      {activeTab === "tax-documents" && (
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
-          <div>
-            <h3 className="text-xl font-bold text-slate-900">Tax Documents</h3>
-            <p className="text-sm text-slate-600 mt-0.5">
-              Upload your W-2s, 1099s, and supporting records, and see which
-              documents have been received by BNT Professional Services.
+            <p className="text-[13px] text-slate-500 py-6 text-center">
+              Your tax return is being prepared by our office.
             </p>
-          </div>
-
-          {requestedDocs.length > 0 && (
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-900">
-                Requested by Office ({requestedDocs.length})
-              </p>
-              {requestedDocs.map((rd) => (
-                <p key={rd.id} className="text-sm text-slate-800">
-                  • <strong>{rd.name}</strong>{" "}
-                  {rd.notes ? `(${rd.notes})` : ""}
-                </p>
-              ))}
-            </div>
           )}
+        </div>
+      )}
 
-          {uploadSuccess && (
-            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-900 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>
-                {uploadSuccess} uploaded securely and marked Received.
-              </span>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center bg-[#F8F7F4] rounded-2xl p-5 border border-slate-200">
+      {/* TAB 2: TAX DOCUMENTS */}
+      {activeTab === "tax-documents" && (
+        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+          <div className="p-5 border-b border-slate-200 space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                1. Document Type
-              </label>
-              <select
-                value={uploadCategory}
-                onChange={(e) =>
-                  setUploadCategory(e.target.value as DocumentCategory)
-                }
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900"
-              >
-                <option value="W-2">Form W-2</option>
-                <option value="1099">Form 1099</option>
-                <option value="Identification">Driver License / ID</option>
-                <option value="Deductions & Receipts">
-                  Deductions / Receipts
-                </option>
-                <option value="Prior Year Return">Prior Year Return</option>
-              </select>
+              <h3 className="text-[15px] font-semibold text-slate-900">
+                Upload Tax Forms &amp; Supporting Records
+              </h3>
+              <p className="text-[12.5px] text-slate-500">
+                Upload W-2s, 1099s, identification, and deduction receipts
+              </p>
             </div>
 
-            <div className="sm:col-span-2">
-              <span className="block text-xs font-bold text-slate-700 mb-1.5">
-                2. Upload File (256-Bit Encrypted)
-              </span>
-              <label className="border-2 border-dashed border-slate-300 hover:border-slate-900 bg-white rounded-xl p-4 flex items-center justify-center gap-3 cursor-pointer transition-colors">
-                <UploadCloud className="w-6 h-6 text-caramel-dark shrink-0" />
-                <div className="text-left">
-                  <span className="text-sm font-bold text-slate-900 block">
-                    Click to choose PDF, JPG, or PNG
+            {requestedDocs.length > 0 && (
+              <div className="rounded-md bg-amber-50/80 border border-amber-200 p-3 text-[12.5px] text-slate-800 space-y-1">
+                <p className="font-semibold text-amber-900">
+                  Outstanding Items Requested ({requestedDocs.length}):
+                </p>
+                {requestedDocs.map((rd) => (
+                  <p key={rd.id}>
+                    • <strong>{rd.name}</strong>{" "}
+                    {rd.notes ? `- ${rd.notes}` : ""}
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {uploadSuccess && (
+              <div className="p-3 rounded-md bg-emerald-50 border border-emerald-200 text-[12.5px] font-medium text-emerald-800 flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{uploadSuccess} uploaded and marked Received.</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div>
+                <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                  Document Category
+                </label>
+                <select
+                  value={uploadCategory}
+                  onChange={(e) =>
+                    setUploadCategory(e.target.value as DocumentCategory)
+                  }
+                  className="crm-input"
+                >
+                  <option value="W-2">Form W-2</option>
+                  <option value="1099">Form 1099</option>
+                  <option value="Identification">Driver License / ID</option>
+                  <option value="Deductions & Receipts">
+                    Deductions &amp; Receipts
+                  </option>
+                  <option value="Prior Year Return">Prior Year Return</option>
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="border border-dashed border-slate-300 hover:border-[#1B365D] bg-slate-50/60 rounded-md px-4 py-2.5 flex items-center justify-center gap-2.5 cursor-pointer transition-colors">
+                  <UploadCloud className="w-4 h-4 text-[#1B365D] shrink-0" />
+                  <span className="text-[12.5px] font-medium text-slate-800">
+                    Choose PDF, JPG, or PNG file to upload
                   </span>
-                  <span className="text-xs text-slate-500">
-                    Sent directly to your private BNT client file
-                  </span>
-                </div>
-                <input
-                  type="file"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-              </label>
+                  <input
+                    type="file"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Documents on File ({documents.length})
-            </h4>
-            {documents.map((doc) => (
-              <div
-                key={doc.id}
-                className="p-4 rounded-xl bg-[#F8F7F4] border border-slate-200 flex flex-wrap items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3">
-                  <FileText className="w-5 h-5 text-caramel-dark shrink-0" />
-                  <div>
-                    <p className="text-sm font-bold text-slate-900">
-                      {doc.name}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {doc.category} • {doc.uploadedAt}
-                    </p>
-                  </div>
-                </div>
-                <DocumentStatusBadge status={doc.status} />
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[600px] text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-500">
+                  <th className="py-2.5 pl-5 pr-3">File Name</th>
+                  <th className="py-2.5 px-3">Category</th>
+                  <th className="py-2.5 px-3">Date</th>
+                  <th className="py-2.5 pl-3 pr-5 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {documents.map((doc) => (
+                  <tr key={doc.id}>
+                    <td className="py-3 pl-5 pr-3 font-medium text-slate-900 flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-slate-400 shrink-0" />
+                      <span>{doc.name}</span>
+                    </td>
+                    <td className="py-3 px-3 text-[12.5px] text-slate-600">
+                      {doc.category}
+                    </td>
+                    <td className="py-3 px-3 text-[12px] text-slate-500 crm-num">
+                      {doc.uploadedAt}
+                    </td>
+                    <td className="py-3 pl-3 pr-5 text-right">
+                      <DocumentStatusBadge status={doc.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
 
-      {/* SECTION 3: MY INFORMATION */}
+      {/* TAB 3: MY INFORMATION */}
       {activeTab === "my-information" && (
         <form
           onSubmit={handleSaveInfo}
-          className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5"
+          className="bg-white border border-slate-200 rounded-lg overflow-hidden"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-bold text-slate-900">
-                My Information
+              <h3 className="text-[14px] font-semibold text-slate-900">
+                Personal Tax Information
               </h3>
-              <p className="text-sm text-slate-600">
-                Review and update personal details needed for your US tax
-                preparation.
-              </p>
             </div>
             {infoSaved && (
-              <span className="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
-                Information Updated
+              <span className="inline-flex items-center gap-1 text-[12px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded">
+                <Check className="w-3.5 h-3.5" /> Saved
               </span>
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-[12px] font-medium text-slate-700 mb-1">
                 Full Legal Name
               </label>
               <input
@@ -407,12 +376,12 @@ export default function ClientPortalView({
                 onChange={(e) =>
                   setInfoDraft({ ...infoDraft, fullName: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
+                className="crm-input"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-[12px] font-medium text-slate-700 mb-1">
                 Occupation
               </label>
               <input
@@ -421,12 +390,12 @@ export default function ClientPortalView({
                 onChange={(e) =>
                   setInfoDraft({ ...infoDraft, occupation: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
+                className="crm-input"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-[12px] font-medium text-slate-700 mb-1">
                 Email Address
               </label>
               <input
@@ -436,12 +405,12 @@ export default function ClientPortalView({
                 onChange={(e) =>
                   setInfoDraft({ ...infoDraft, email: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
+                className="crm-input"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-[12px] font-medium text-slate-700 mb-1">
                 Phone Number
               </label>
               <input
@@ -451,12 +420,12 @@ export default function ClientPortalView({
                 onChange={(e) =>
                   setInfoDraft({ ...infoDraft, phone: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
+                className="crm-input crm-mono"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-[12px] font-medium text-slate-700 mb-1">
                 Filing Status
               </label>
               <select
@@ -468,7 +437,7 @@ export default function ClientPortalView({
                       e.target.value as ClientRecord["filingStatus"],
                   })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900"
+                className="crm-input"
               >
                 <option value="Single">Single</option>
                 <option value="Married Filing Jointly">
@@ -482,7 +451,7 @@ export default function ClientPortalView({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-[12px] font-medium text-slate-700 mb-1">
                 Number of Dependents
               </label>
               <input
@@ -495,13 +464,13 @@ export default function ClientPortalView({
                     dependents: Number(e.target.value) || 0,
                   })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
+                className="crm-input crm-mono"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Current Mailing Address
+              <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                Mailing Address
               </label>
               <input
                 type="text"
@@ -509,54 +478,54 @@ export default function ClientPortalView({
                 onChange={(e) =>
                   setInfoDraft({ ...infoDraft, address: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
+                className="crm-input"
               />
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div className="px-5 py-3 border-t border-slate-200 bg-slate-50/40 flex justify-end">
             <button
               type="submit"
-              className="btn-caramel px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2"
+              className="crm-btn-primary h-8 px-4 rounded-md text-[12.5px] inline-flex items-center gap-1.5"
             >
-              <Save className="w-4 h-4" />
-              <span>Save My Information</span>
+              <Save className="w-3.5 h-3.5" />
+              <span>Save Information</span>
             </button>
           </div>
         </form>
       )}
 
-      {/* SECTION 4: MESSAGES */}
+      {/* TAB 4: MESSAGES */}
       {activeTab === "messages" && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-h-[440px]">
-          <div className="px-6 py-4 border-b border-slate-200">
-            <h3 className="text-lg font-bold text-slate-900">
-              Messages with BNT Professional Services
+        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col min-h-[420px]">
+          <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50">
+            <h3 className="text-[14px] font-semibold text-slate-900">
+              Office Messages
             </h3>
-            <p className="text-xs text-slate-500">
-              Direct communication with your assigned tax preparer and our Rusk,
-              TX office.
+            <p className="text-[12px] text-slate-500">
+              Direct communication with BNT Professional Services
             </p>
           </div>
 
-          <div className="p-6 space-y-4 flex-1 bg-[#F8F7F4]/60 overflow-y-auto">
+          <div className="p-5 space-y-3.5 flex-1 bg-slate-50/30 overflow-y-auto">
             {messages.map((msg) => {
               const isClient = msg.senderType === "client";
               return (
                 <div
                   key={msg.id}
-                  className={`flex flex-col max-w-xl ${
+                  className={`flex flex-col max-w-lg ${
                     isClient ? "ml-auto items-end" : "mr-auto items-start"
                   }`}
                 >
-                  <span className="text-[11px] text-slate-500 mb-1">
-                    <strong>{msg.senderName}</strong> • {msg.timestamp}
+                  <span className="text-[11px] text-slate-400 mb-1">
+                    <strong className="text-slate-600">{msg.senderName}</strong>{" "}
+                    • <span className="crm-num">{msg.timestamp}</span>
                   </span>
                   <div
-                    className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                    className={`rounded-lg px-3.5 py-2.5 text-[13px] leading-relaxed ${
                       isClient
-                        ? "bg-[#0F172A] text-white"
-                        : "bg-white border border-slate-200 text-slate-800 shadow-sm"
+                        ? "bg-[#1B365D] text-white"
+                        : "bg-white border border-slate-200 text-slate-800"
                     }`}
                   >
                     {msg.body}
@@ -568,20 +537,20 @@ export default function ClientPortalView({
 
           <form
             onSubmit={handleSendMessage}
-            className="p-4 bg-white border-t border-slate-200 flex items-center gap-2"
+            className="p-3.5 bg-white border-t border-slate-200 flex items-center gap-2"
           >
             <input
               type="text"
               value={messageInput}
               onChange={(e) => setMessageInput(e.target.value)}
-              placeholder="Send a message or question to BNT Professional Services..."
-              className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-slate-900"
+              placeholder="Write a message to BNT Professional Services..."
+              className="crm-input flex-1"
             />
             <button
               type="submit"
-              className="btn-caramel px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-1.5"
+              className="crm-btn-primary h-8 px-4 rounded-md text-[12.5px] inline-flex items-center gap-1.5"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-3.5 h-3.5" />
               <span>Send</span>
             </button>
           </form>

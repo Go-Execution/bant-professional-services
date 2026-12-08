@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  DM_Sans,
+  IBM_Plex_Mono,
+  IBM_Plex_Sans,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -15,6 +20,20 @@ const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-mono",
   display: "swap",
 });
 
@@ -52,7 +71,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${plusJakarta.variable} scroll-smooth`}
+      className={`${dmSans.variable} ${plusJakarta.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable} scroll-smooth`}
     >
       <body className="antialiased selection:bg-amber-200 selection:text-slate-900 font-sans min-h-screen flex flex-col bg-white text-slate-900">
         <Navbar />

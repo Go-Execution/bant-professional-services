@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ChevronRight,
   ClipboardList,
   CreditCard,
   Eye,
@@ -30,6 +31,7 @@ import {
   INITIAL_RETURNS,
   INITIAL_SETTINGS,
   INITIAL_STAFF,
+  INITIAL_TASKS,
   RETURN_STAGES,
 } from "@/lib/platform-data";
 import {
@@ -62,7 +64,6 @@ import {
   SettingsSection,
 } from "@/components/workspace/PaymentsSettingsSection";
 import ClientPortalView from "@/components/workspace/ClientPortalView";
-import { INITIAL_TASKS } from "@/lib/platform-data";
 
 export default function AdminWorkspacePage() {
   const [signedIn, setSignedIn] = useState(true);
@@ -71,7 +72,6 @@ export default function AdminWorkspacePage() {
     useState<OfficeSection>("dashboard");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
-  // Core Shared Workspace State
   const [staff, setStaff] = useState<StaffMember[]>(INITIAL_STAFF);
   const [clients, setClients] = useState<ClientRecord[]>(INITIAL_CLIENTS);
   const [returns, setReturns] = useState<TaxReturnRecord[]>(INITIAL_RETURNS);
@@ -83,7 +83,6 @@ export default function AdminWorkspacePage() {
   const [logs, setLogs] = useState<ReturnUpdateLog[]>(INITIAL_LOGS);
   const [settings, setSettings] = useState<FirmSettings>(INITIAL_SETTINGS);
 
-  // Active Persona Selection for Role Switcher
   const [activeEmployeeId, setActiveEmployeeId] = useState<string>("staff-1");
   const [selectedClientId, setSelectedClientId] = useState<string>(
     INITIAL_CLIENTS[0].id
@@ -111,7 +110,6 @@ export default function AdminWorkspacePage() {
     ]);
   };
 
-  // Client Mutations
   const handleSaveClient = (client: ClientRecord, isNew: boolean) => {
     if (isNew) {
       setClients((prev) => [client, ...prev]);
@@ -169,7 +167,6 @@ export default function AdminWorkspacePage() {
     );
   };
 
-  // Staff / Employee Mutations
   const handleSaveStaff = (member: StaffMember, isNew: boolean) => {
     if (isNew) {
       setStaff((prev) => [...prev, member]);
@@ -180,7 +177,6 @@ export default function AdminWorkspacePage() {
     }
   };
 
-  // Tax Return Mutations
   const handleUpdateReturnStage = (
     returnId: string,
     stage: ReturnStageNumber
@@ -207,7 +203,7 @@ export default function AdminWorkspacePage() {
     );
     appendLog(
       target.clientId,
-      `Advanced return to Step ${stage} (${stageLabel}) • Status: ${nextStatus}.`
+      `Updated return to Step ${stage} (${stageLabel}) • ${nextStatus}.`
     );
   };
 
@@ -229,7 +225,6 @@ export default function AdminWorkspacePage() {
     }
   };
 
-  // Document Mutations
   const handleUpdateDocStatus = (docId: string, status: DocumentStatus) => {
     const target = documents.find((d) => d.id === docId);
     setDocuments((prev) =>
@@ -269,7 +264,6 @@ export default function AdminWorkspacePage() {
     }
   };
 
-  // Task & Message Mutations
   const handleToggleTask = (taskId: string) => {
     setTasks((prev) =>
       prev.map((t) =>
@@ -317,7 +311,6 @@ export default function AdminWorkspacePage() {
     ]);
   };
 
-  // Payment Mutations
   const handleTogglePayment = (paymentId: string) => {
     const inv = payments.find((p) => p.id === paymentId);
     const nextStatus = inv?.status === "Pending" ? "Complete" : "Pending";
@@ -347,51 +340,48 @@ export default function AdminWorkspacePage() {
     );
   };
 
-  // Sign-In Screen (When Signed Out)
+  // Clean Enterprise Sign-In Screen
   if (!signedIn) {
     return (
-      <div className="min-h-screen bg-[#F6F5F1] flex items-center justify-center px-4 py-12">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6">
-          <div className="text-center space-y-3">
+      <div className="crm-root min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
+        <div className="max-w-md w-full bg-white rounded-lg border border-slate-200 shadow-sm p-7 space-y-6">
+          <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
             <Image
               src="/logo.png"
               alt="BNT Professional Services"
-              width={1024}
-              height={1024}
-              className="w-20 h-20 object-contain mx-auto"
+              width={128}
+              height={128}
+              className="w-11 h-11 object-contain shrink-0"
             />
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-caramel-light text-xs font-bold uppercase tracking-wider">
-              <Lock className="w-3 h-3" />
-              US Tax Preparation Platform
-            </span>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Sign In to BNT Workspace
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600">
-              Select a workspace role below to preview the approved Admin,
-              Employee, or Client Portal experience.
-            </p>
+            <div>
+              <h1 className="text-[16px] font-semibold text-slate-900">
+                BNT Tax Practice Platform
+              </h1>
+              <p className="text-[12px] text-slate-500">
+                Select an account role to sign in
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <button
               type="button"
               onClick={() => {
                 setRole("admin");
                 setSignedIn(true);
               }}
-              className="w-full p-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-left flex items-center justify-between transition-colors"
+              className="w-full p-3.5 rounded-md border border-slate-200 hover:border-[#1B365D] hover:bg-slate-50 text-left flex items-center justify-between transition-colors"
             >
               <div>
-                <p className="text-sm font-bold text-caramel-light">
-                  1. Admin Workspace (Principal)
+                <p className="text-[13.5px] font-semibold text-slate-900">
+                  Administrator (Principal Consultant)
                 </p>
-                <p className="text-xs text-slate-300">
-                  Full control: Employees, Clients, Returns, Payments &amp;
-                  Settings
+                <p className="text-[12px] text-slate-500 mt-0.5">
+                  Full practice access: Staff permissions, clients, returns &amp;
+                  billing
                 </p>
               </div>
-              <ShieldCheck className="w-5 h-5 text-caramel-light shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#1B365D] shrink-0" />
             </button>
 
             <button
@@ -400,17 +390,17 @@ export default function AdminWorkspacePage() {
                 setRole("employee");
                 setSignedIn(true);
               }}
-              className="w-full p-4 rounded-xl bg-[#F8F7F4] hover:bg-amber-50 border border-slate-200 text-left flex items-center justify-between transition-colors"
+              className="w-full p-3.5 rounded-md border border-slate-200 hover:border-[#1B365D] hover:bg-slate-50 text-left flex items-center justify-between transition-colors"
             >
               <div>
-                <p className="text-sm font-bold text-slate-900">
-                  2. Employee / Office Staff View
+                <p className="text-[13.5px] font-semibold text-slate-900">
+                  Office Staff / Tax Preparer
                 </p>
-                <p className="text-xs text-slate-600">
-                  Assigned clients, tax prep, document review &amp; follow-ups
+                <p className="text-[12px] text-slate-500 mt-0.5">
+                  Assigned clients, return preparation, documents &amp; tasks
                 </p>
               </div>
-              <UserCheck className="w-5 h-5 text-caramel-dark shrink-0" />
+              <UserCheck className="w-4 h-4 text-slate-500 shrink-0" />
             </button>
 
             <button
@@ -419,27 +409,28 @@ export default function AdminWorkspacePage() {
                 setRole("client");
                 setSignedIn(true);
               }}
-              className="w-full p-4 rounded-xl bg-[#F8F7F4] hover:bg-amber-50 border border-slate-200 text-left flex items-center justify-between transition-colors"
+              className="w-full p-3.5 rounded-md border border-slate-200 hover:border-[#1B365D] hover:bg-slate-50 text-left flex items-center justify-between transition-colors"
             >
               <div>
-                <p className="text-sm font-bold text-slate-900">
-                  3. Private Client Portal View
+                <p className="text-[13.5px] font-semibold text-slate-900">
+                  Individual Client Portal
                 </p>
-                <p className="text-xs text-slate-600">
+                <p className="text-[12px] text-slate-500 mt-0.5">
                   My Information, Tax Documents, My Tax Return &amp; Messages
                 </p>
               </div>
-              <Users className="w-5 h-5 text-caramel-dark shrink-0" />
+              <Lock className="w-4 h-4 text-slate-500 shrink-0" />
             </button>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 text-center">
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-[12px] text-slate-500">
+            <span>133 N Henderson St, Rusk, TX</span>
             <Link
               href="/"
-              className="text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5"
+              className="font-medium text-[#1B365D] hover:underline inline-flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Return to Public Website</span>
+              <span>Public Website</span>
             </Link>
           </div>
         </div>
@@ -447,126 +438,103 @@ export default function AdminWorkspacePage() {
     );
   }
 
-  // Navigation items aligned strictly to Section 2 of Approved Outline + dedicated Staff & Employees
   const openTasksCount = tasks.filter((t) => !t.completed).length;
   const unreadMsgsCount = messages.filter((m) => m.unreadByOffice).length;
   const outstandingDocsCount = documents.filter(
     (d) => d.status === "Requested" || d.status === "Needs Attention"
   ).length;
 
-  const navItems: Array<{
-    id: OfficeSection;
-    label: string;
-    icon: typeof LayoutDashboard;
-    badge?: number;
+  const navGroups: Array<{
+    heading: string;
+    items: Array<{
+      id: OfficeSection;
+      label: string;
+      icon: typeof LayoutDashboard;
+      badge?: number;
+    }>;
   }> = [
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { id: "clients", label: "Clients", icon: Users, badge: clients.length },
     {
-      id: "employees",
-      label: "Staff & Employees",
-      icon: UserCheck,
-      badge: staff.length,
+      heading: "Practice",
+      items: [
+        { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { id: "clients", label: "Clients", icon: Users, badge: clients.length },
+        {
+          id: "returns",
+          label: "Tax Returns",
+          icon: FileText,
+          badge: returns.filter((r) => r.status !== "Completed").length,
+        },
+        {
+          id: "documents",
+          label: "Documents",
+          icon: FolderOpen,
+          badge: outstandingDocsCount || undefined,
+        },
+      ],
     },
     {
-      id: "returns",
-      label: "Tax Returns",
-      icon: FileText,
-      badge: returns.filter((r) => r.status !== "Completed").length,
+      heading: "Workflow",
+      items: [
+        {
+          id: "tasks",
+          label: "Tasks",
+          icon: ClipboardList,
+          badge: openTasksCount || undefined,
+        },
+        {
+          id: "messages",
+          label: "Messages",
+          icon: MessageSquare,
+          badge: unreadMsgsCount || undefined,
+        },
+        { id: "payments", label: "Payments", icon: CreditCard },
+      ],
     },
     {
-      id: "documents",
-      label: "Documents",
-      icon: FolderOpen,
-      badge: outstandingDocsCount || undefined,
+      heading: "Administration",
+      items: [
+        {
+          id: "employees",
+          label: "Staff & Employees",
+          icon: UserCheck,
+          badge: staff.length,
+        },
+        { id: "settings", label: "Settings", icon: Settings },
+      ],
     },
-    {
-      id: "tasks",
-      label: "Tasks",
-      icon: ClipboardList,
-      badge: openTasksCount || undefined,
-    },
-    {
-      id: "messages",
-      label: "Messages",
-      icon: MessageSquare,
-      badge: unreadMsgsCount || undefined,
-    },
-    { id: "payments", label: "Payments", icon: CreditCard },
-    { id: "settings", label: "Settings", icon: Settings },
   ];
 
-  const sectionTitles: Record<
-    OfficeSection,
-    { title: string; subtitle: string }
-  > = {
-    dashboard: {
-      title: "Office Dashboard",
-      subtitle:
-        "Summary of active clients, returns in progress, outstanding documents, and tasks requiring attention.",
-    },
-    clients: {
-      title: "Client Records & Management",
-      subtitle:
-        "Create client records and view contact details, assigned staff, previous returns, and related documents.",
-    },
-    employees: {
-      title: "Staff & Employees",
-      subtitle:
-        "Manage office staff accounts, employee client assignments, and role-based access permissions.",
-    },
-    returns: {
-      title: "US Tax Returns",
-      subtitle:
-        "Create and manage a tax return for each client, enter tax information, review details, and track its 5-step status.",
-    },
-    documents: {
-      title: "Client Tax Documents",
-      subtitle:
-        "View and organise documents received from clients, including W-2s, 1099s, and supporting records.",
-    },
-    tasks: {
-      title: "Follow-Up Tasks",
-      subtitle:
-        "Track missing information, document requests, and tax return reviews across the office team.",
-    },
-    messages: {
-      title: "Client & Office Messages",
-      subtitle:
-        "Keep client-related communication together so important requests and responses are easy to find.",
-    },
-    payments: {
-      title: "Invoices & Payments",
-      subtitle:
-        "Record flat-rate service fees, issue invoices, and track pending or complete client payments.",
-    },
-    settings: {
-      title: "Workspace Settings",
-      subtitle:
-        "Manage staff accounts, access permissions, and BNT Professional Services business information.",
-    },
+  const sectionLabels: Record<OfficeSection, string> = {
+    dashboard: "Dashboard",
+    clients: "Clients",
+    employees: "Staff & Employees",
+    returns: "Tax Returns",
+    documents: "Documents",
+    tasks: "Tasks",
+    messages: "Messages",
+    payments: "Payments",
+    settings: "Settings",
   };
 
+  // Pure White Enterprise Tax-CRM Sidebar
   const SidebarContent = (
-    <div className="flex flex-col h-full bg-[#0B1324] text-white">
-      {/* Brand Header */}
-      <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0">
-            <Image
-              src="/logo.png"
-              alt="BNT Professional Services"
-              width={256}
-              height={256}
-              className="w-full h-full object-contain"
-            />
-          </div>
+    <div className="flex flex-col h-full bg-white border-r border-slate-200 text-slate-800 select-none">
+      {/* Aligned 56px Top Brand Header */}
+      <div className="h-14 px-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <Link href="/" className="flex items-center gap-2.5 min-w-0">
+          <Image
+            src="/logo.png"
+            alt="BNT Professional Services"
+            width={128}
+            height={128}
+            className="w-8 h-8 object-contain shrink-0"
+          />
           <div className="min-w-0">
-            <span className="block text-sm font-bold tracking-tight text-white truncate">
-              BNT Professional
+            <span className="block text-[13.5px] font-semibold text-slate-900 truncate leading-tight">
+              BNT Tax Practice
             </span>
-            <span className="block text-[10px] font-bold uppercase tracking-widest text-caramel-light">
-              Tax Platform CRM
+            <span className="block text-[11px] text-slate-500 truncate leading-tight">
+              Office CRM &amp; Portal
             </span>
           </div>
         </Link>
@@ -574,68 +542,75 @@ export default function AdminWorkspacePage() {
         <button
           type="button"
           onClick={() => setMobileSidebarOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white"
-          aria-label="Close sidebar"
+          className="lg:hidden p-1.5 rounded text-slate-400 hover:text-slate-700"
+          aria-label="Close navigation"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Navigation Links */}
+      {/* Grouped Navigation */}
       {role !== "client" ? (
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-            Office Workspace
-          </p>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setActiveSection(item.id);
-                  setMobileSidebarOpen(false);
-                }}
-                className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                  active
-                    ? "bg-caramel text-slate-950 font-bold shadow-sm"
-                    : "text-slate-300 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      active ? "text-slate-950" : "text-caramel-light"
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                </span>
-                {typeof item.badge === "number" && (
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+        <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+          {navGroups.map((group) => (
+            <div key={group.heading} className="space-y-0.5">
+              <p className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+                {group.heading}
+              </p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveSection(item.id);
+                      setMobileSidebarOpen(false);
+                    }}
+                    className={`relative w-full h-9 px-2.5 rounded-md text-[13px] flex items-center justify-between gap-2 transition-colors ${
                       active
-                        ? "bg-slate-950 text-white"
-                        : "bg-white/10 text-slate-200"
+                        ? "bg-[#1B365D]/[0.08] text-[#1B365D] font-semibold"
+                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 font-medium"
                     }`}
                   >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+                    {active && (
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#1B365D]" />
+                    )}
+                    <span className="flex items-center gap-2.5 truncate">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          active ? "text-[#1B365D]" : "text-slate-400"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {typeof item.badge === "number" && (
+                      <span
+                        className={`crm-mono text-[11px] px-1.5 py-0.5 rounded leading-none ${
+                          active
+                            ? "bg-[#1B365D] text-white font-medium"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       ) : (
-        <div className="flex-1 px-4 py-5 space-y-4">
-          <div className="rounded-xl bg-white/10 border border-white/10 p-4 space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-caramel-light">
-              Client Portal Mode
-            </span>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Previewing the private 4-section Client Portal as{" "}
-              <strong className="text-white">
+        <div className="flex-1 p-4">
+          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#1B365D]">
+              Client Portal Preview
+            </p>
+            <p className="text-[12px] text-slate-600 leading-normal">
+              Viewing private portal for{" "}
+              <strong className="text-slate-900">
                 {activePreviewClient?.fullName}
               </strong>
               .
@@ -643,160 +618,184 @@ export default function AdminWorkspacePage() {
             <button
               type="button"
               onClick={() => setRole("admin")}
-              className="w-full mt-2 py-2 rounded-lg bg-caramel text-slate-950 text-xs font-bold"
+              className="crm-btn-primary w-full py-1.5 rounded text-[12px]"
             >
-              Back to Admin Workspace
+              Return to Admin View
             </button>
           </div>
         </div>
       )}
 
-      {/* Sidebar Footer */}
-      <div className="p-4 border-t border-white/10 space-y-2">
-        <Link
-          href="/"
-          className="w-full px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300 flex items-center gap-2 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 text-caramel-light" />
-          <span>Public Website</span>
-        </Link>
-        <button
-          type="button"
-          onClick={() => setSignedIn(false)}
-          className="w-full px-3 py-2 rounded-xl hover:bg-rose-500/15 text-xs font-semibold text-rose-300 flex items-center gap-2 transition-colors"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>Switch Account / Sign Out</span>
-        </button>
+      {/* Bottom Profile & Utility Links */}
+      <div className="border-t border-slate-200 p-3 space-y-2.5 bg-slate-50/50">
+        <div className="flex items-center gap-2.5 px-1">
+          <span className="w-8 h-8 rounded-md bg-[#1B365D] text-white text-[11.5px] font-semibold flex items-center justify-center shrink-0">
+            {role === "client"
+              ? activePreviewClient?.initials
+              : activeStaff.initials}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12.5px] font-semibold text-slate-900 truncate leading-tight">
+              {role === "client"
+                ? activePreviewClient?.fullName
+                : activeStaff.name.replace(" (Admin)", "")}
+            </p>
+            <p className="text-[11px] text-slate-500 truncate leading-tight">
+              {role === "admin"
+                ? "Administrator"
+                : role === "employee"
+                ? activeStaff.roleTitle
+                : "Tax Client"}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-200/80 text-[11.5px]">
+          <Link
+            href="/"
+            className="px-2 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium flex items-center justify-center gap-1"
+          >
+            <ArrowLeft className="w-3 h-3" />
+            <span>Website</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSignedIn(false)}
+            className="px-2 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium flex items-center justify-center gap-1"
+          >
+            <LogOut className="w-3 h-3" />
+            <span>Sign Out</span>
+          </button>
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F4F3EF] text-slate-900">
-      {/* Desktop Fixed Left Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-64 lg:flex lg:flex-col">
+    <div className="crm-root min-h-screen bg-[#F8FAFC] text-slate-900">
+      {/* Desktop Fixed White Sidebar */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-[236px] lg:flex lg:flex-col">
         {SidebarContent}
       </aside>
 
-      {/* Mobile Drawer Sidebar */}
+      {/* Mobile Drawer */}
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/40"
             onClick={() => setMobileSidebarOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] h-full z-10">
+          <aside className="relative w-[250px] max-w-[85vw] h-full z-10">
             {SidebarContent}
           </aside>
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
-        {/* Sticky Top Command & Role Switcher Header */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+      {/* Main Content Shell */}
+      <div className="lg:pl-[236px] flex flex-col min-h-screen">
+        {/* Aligned 56px White Sticky Top Bar */}
+        <header className="sticky top-0 z-30 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              className="lg:hidden p-1.5 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50"
+              aria-label="Open menu"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-1.5 text-[13px] truncate">
+              <span className="text-slate-400 hidden sm:inline">
+                Workspace
+              </span>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-300 hidden sm:inline shrink-0" />
+              <span className="font-semibold text-slate-900 truncate">
+                {role === "client"
+                  ? "Client Portal"
+                  : sectionLabels[activeSection]}
+              </span>
+            </div>
+          </div>
+
+          {/* Right: Compact Segmented Role Switcher */}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden xl:inline text-[11.5px] text-slate-400 font-medium">
+              Role View:
+            </span>
+            <div className="inline-flex items-center rounded-md bg-slate-100 p-0.5 border border-slate-200">
               <button
                 type="button"
-                onClick={() => setMobileSidebarOpen(true)}
-                className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-800 hover:bg-slate-50"
-                aria-label="Open menu"
+                onClick={() => setRole("admin")}
+                className={`px-2.5 py-1 rounded text-[12px] transition-colors ${
+                  role === "admin"
+                    ? "bg-white text-slate-900 font-semibold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 font-medium"
+                }`}
               >
-                <Menu className="w-5 h-5" />
+                Admin
               </button>
-              <div>
-                <h1 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                  {role === "client"
-                    ? "Client Portal Preview"
-                    : sectionTitles[activeSection].title}
-                </h1>
-                <p className="hidden md:block text-xs text-slate-500">
-                  {role === "client"
-                    ? "Private client view with My Information, Tax Documents, My Tax Return, and Messages."
-                    : sectionTitles[activeSection].subtitle}
-                </p>
-              </div>
+              <button
+                type="button"
+                onClick={() => setRole("employee")}
+                className={`px-2.5 py-1 rounded text-[12px] transition-colors ${
+                  role === "employee"
+                    ? "bg-white text-slate-900 font-semibold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 font-medium"
+                }`}
+              >
+                Staff
+              </button>
+              <button
+                type="button"
+                onClick={() => setRole("client")}
+                className={`px-2.5 py-1 rounded text-[12px] transition-colors inline-flex items-center gap-1 ${
+                  role === "client"
+                    ? "bg-white text-slate-900 font-semibold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 font-medium"
+                }`}
+              >
+                <Eye className="w-3 h-3" />
+                <span>Client</span>
+              </button>
             </div>
 
-            {/* 3-Role Live Workspace Switcher (Admin / Employee / Client) */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center rounded-xl bg-[#F8F7F4] p-1 border border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setRole("admin")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    role === "admin"
-                      ? "bg-[#0F172A] text-caramel-light shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Admin
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole("employee")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    role === "employee"
-                      ? "bg-[#0F172A] text-caramel-light shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Employee
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole("client")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1 ${
-                    role === "client"
-                      ? "bg-[#0F172A] text-caramel-light shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <Eye className="w-3 h-3" />
-                  <span>Client Portal</span>
-                </button>
-              </div>
-
-              {/* Persona Dropdown when viewing as Employee or Client */}
-              {role === "employee" && (
-                <select
-                  value={activeEmployeeId}
-                  onChange={(e) => setActiveEmployeeId(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl border border-caramel bg-amber-50/70 text-xs font-bold text-slate-900"
-                  aria-label="Select employee account"
-                >
-                  {staff
-                    .filter((s) => s.id !== "staff-admin")
-                    .map((s) => (
-                      <option key={s.id} value={s.id}>
-                        Staff: {s.name} ({s.roleTitle})
-                      </option>
-                    ))}
-                </select>
-              )}
-
-              {role === "client" && (
-                <select
-                  value={selectedClientId}
-                  onChange={(e) => setSelectedClientId(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl border border-caramel bg-amber-50/70 text-xs font-bold text-slate-900"
-                  aria-label="Select client portal account"
-                >
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      Client: {c.fullName}
+            {role === "employee" && (
+              <select
+                value={activeEmployeeId}
+                onChange={(e) => setActiveEmployeeId(e.target.value)}
+                className="h-8 px-2.5 rounded-md border border-slate-300 bg-white text-[12px] font-medium text-slate-800 focus:outline-none focus:border-[#1B365D]"
+                aria-label="Select active employee"
+              >
+                {staff
+                  .filter((s) => s.id !== "staff-admin")
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
                     </option>
                   ))}
-                </select>
-              )}
-            </div>
+              </select>
+            )}
+
+            {role === "client" && (
+              <select
+                value={selectedClientId}
+                onChange={(e) => setSelectedClientId(e.target.value)}
+                className="h-8 px-2.5 rounded-md border border-slate-300 bg-white text-[12px] font-medium text-slate-800 focus:outline-none focus:border-[#1B365D]"
+                aria-label="Select active client"
+              >
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.fullName}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </header>
 
-        {/* Active Workspace Body */}
-        <div className="p-4 sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto">
+        {/* Main Workspace Canvas */}
+        <div className="p-4 sm:p-6 lg:p-7 flex-1 max-w-[1380px] w-full mx-auto">
           {role === "client" && activePreviewClient ? (
             <ClientPortalView
               client={activePreviewClient}

@@ -49,134 +49,124 @@ export default function PortalPage() {
   };
 
   return (
-    <div className="bg-[#F8F7F4] py-12 sm:py-16 px-4 sm:px-8">
-      <div className="max-w-5xl mx-auto space-y-8">
+    <div className="crm-root bg-[#F8FAFC] py-12 sm:py-16 px-4 sm:px-8 border-t border-slate-100">
+      <div className="max-w-5xl mx-auto space-y-6">
         {!isAuthenticated ? (
-          <>
-            {/* Header */}
-            <div className="text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center mx-auto shadow-sm">
-                <Lock className="w-6 h-6 text-slate-900" />
+          <div className="max-w-md mx-auto bg-white rounded-lg p-7 border border-slate-200 shadow-sm space-y-6">
+            <div className="space-y-1.5 text-center border-b border-slate-200 pb-5">
+              <div className="w-10 h-10 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto mb-2">
+                <Lock className="w-4 h-4 text-[#1B365D]" />
               </div>
-              <h1 className="text-4xl sm:text-5xl font-bold text-slate-900">
-                Client Portal
+              <h1 className="text-[20px] font-semibold text-slate-900">
+                Client Tax Portal
               </h1>
-              <p className="text-base sm:text-lg text-slate-700 max-w-lg mx-auto">
-                Provide your tax information, upload W-2s and documents, follow
-                the 5-step progress of your return, and message our office.
+              <p className="text-[12.5px] text-slate-500">
+                Sign in to upload tax documents, review your 5-step return
+                status, and message our office
               </p>
             </div>
 
-            <div className="max-w-md mx-auto bg-white rounded-2xl p-8 border border-slate-200 shadow-sm space-y-6">
-              <h2 className="text-2xl font-bold text-slate-900 text-center">
-                Client Sign In
-              </h2>
+            <form onSubmit={handleLogin} className="space-y-3.5">
+              <div>
+                <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                  Email Address
+                </label>
+                <input
+                  required
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="crm-input"
+                />
+              </div>
 
-              <form
-                onSubmit={handleLogin}
-                className="space-y-4 text-sm sm:text-base"
-              >
-                <div>
-                  <label className="block text-slate-800 font-semibold mb-1.5">
-                    Email Address
-                  </label>
+              <div>
+                <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                  Portal Passcode
+                </label>
+                <div className="relative">
                   <input
                     required
-                    type="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="crm-input pr-9"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
                 </div>
-
-                <div>
-                  <label className="block text-slate-800 font-semibold mb-1.5">
-                    Portal Passcode
-                  </label>
-                  <div className="relative">
-                    <input
-                      required
-                      type={showPassword ? "text" : "password"}
-                      placeholder="••••••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 pr-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3.5 text-slate-500 hover:text-slate-800"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-5 h-5" />
-                      ) : (
-                        <Eye className="w-5 h-5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full btn-caramel py-3.5 rounded-xl text-base font-bold flex items-center justify-center gap-2"
-                >
-                  <span>Sign In to Client Portal</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-
-              <div className="pt-2 space-y-2.5 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setIsAuthenticated(true)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#F8F7F4] hover:bg-amber-50 border border-slate-200 text-xs font-bold text-slate-800 transition-colors"
-                >
-                  Preview Interactive Client Portal Demo
-                </button>
-
-                <Link
-                  href="/admin"
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
-                >
-                  <ShieldCheck className="w-4 h-4 text-caramel-light" />
-                  <span>Open Office &amp; Admin Workspace</span>
-                </Link>
               </div>
 
-              <p className="text-xs sm:text-sm text-center text-slate-600 pt-2 border-t border-slate-100">
-                Need portal access?{" "}
-                <Link
-                  href="/booking"
-                  className="text-slate-900 font-bold underline"
-                >
-                  Book a consultation
-                </Link>{" "}
-                or email{" "}
-                <a
-                  href="mailto:info@bntprofessional.com"
-                  className="text-slate-900 font-bold underline"
-                >
-                  info@bntprofessional.com
-                </a>
-              </p>
-            </div>
-          </>
-        ) : (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="submit"
+                className="crm-btn-primary w-full h-9 rounded-md text-[13px] flex items-center justify-center gap-1.5"
+              >
+                <span>Sign In to Client Portal</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </form>
+
+            <div className="pt-3 space-y-2 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={() => setIsAuthenticated(true)}
+                className="crm-btn-secondary w-full h-8 px-3 rounded-md text-[12px]"
+              >
+                Open Interactive Client Portal Demo
+              </button>
+
               <Link
                 href="/admin"
-                className="text-xs font-bold text-slate-700 hover:text-slate-950 inline-flex items-center gap-1.5 bg-white px-3.5 py-2 rounded-xl border border-slate-200"
+                className="crm-btn-secondary w-full h-8 px-3 rounded-md text-[12px] flex items-center justify-center gap-1.5"
               >
-                <ShieldCheck className="w-4 h-4 text-caramel-dark" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#1B365D]" />
+                <span>Office &amp; Admin Workspace</span>
+              </Link>
+            </div>
+
+            <p className="text-[12px] text-center text-slate-500 pt-2 border-t border-slate-100">
+              Need portal access?{" "}
+              <Link
+                href="/booking"
+                className="text-[#1B365D] font-medium hover:underline"
+              >
+                Book a consultation
+              </Link>{" "}
+              or email{" "}
+              <a
+                href="mailto:info@bntprofessional.com"
+                className="text-[#1B365D] font-medium hover:underline"
+              >
+                info@bntprofessional.com
+              </a>
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Link
+                href="/admin"
+                className="crm-btn-secondary h-8 px-3 rounded-md text-[12px] inline-flex items-center gap-1.5"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#1B365D]" />
                 <span>Switch to Admin / Staff Workspace</span>
               </Link>
 
               <button
                 type="button"
                 onClick={() => setIsAuthenticated(false)}
-                className="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 hover:bg-slate-50 inline-flex items-center gap-1.5"
+                className="crm-btn-secondary h-8 px-3 rounded-md text-[12px] inline-flex items-center gap-1.5"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>

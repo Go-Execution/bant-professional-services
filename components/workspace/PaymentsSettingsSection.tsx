@@ -1,15 +1,5 @@
 import { useState } from "react";
-import {
-  Building2,
-  CheckCircle2,
-  Clock,
-  DollarSign,
-  Plus,
-  Save,
-  ShieldCheck,
-  UserCheck,
-  X,
-} from "lucide-react";
+import { Check, Plus, Save, X } from "lucide-react";
 import { STAFF_PERMISSION_META } from "@/lib/platform-data";
 import {
   ClientRecord,
@@ -77,56 +67,15 @@ export function PaymentsSection({
 
   return (
     <div className="space-y-5">
-      {/* Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Total Service Fees Recorded
-          </span>
-          <p className="text-3xl font-bold text-slate-900 mt-2">
-            ${totalInvoiced.toLocaleString()}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            100% upfront flat-rate pricing (zero refund cut)
-          </p>
-        </div>
-
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-            Payments Complete
-          </span>
-          <p className="text-3xl font-bold text-emerald-700 mt-2">
-            ${totalComplete.toLocaleString()}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            {payments.filter((p) => p.status === "Complete").length} paid
-            invoice(s)
-          </p>
-        </div>
-
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
-            Payments Pending
-          </span>
-          <p className="text-3xl font-bold text-amber-700 mt-2">
-            ${totalPending.toLocaleString()}
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            {payments.filter((p) => p.status === "Pending").length} awaiting
-            client payment
-          </p>
-        </div>
-      </div>
-
-      {/* Header Action */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold text-slate-900">
-            Invoices &amp; Service Fee Ledger
-          </h3>
-          <p className="text-xs text-slate-500">
-            Record flat-rate preparation fees, issue client invoices, and track
-            payment completion.
+          <h2 className="text-[20px] font-semibold text-slate-900">
+            Invoices &amp; Payments
+          </h2>
+          <p className="text-[13px] text-slate-500 mt-0.5">
+            Record flat-rate service fees, issue invoices, and track pending or
+            completed client payments
           </p>
         </div>
 
@@ -134,168 +83,133 @@ export function PaymentsSection({
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="btn-caramel px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
+            className="crm-btn-primary h-8 px-3.5 rounded-md text-[12.5px] inline-flex items-center gap-1.5 self-start sm:self-center"
           >
-            <Plus className="w-4 h-4" />
-            <span>Issue Flat-Fee Invoice</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>Issue Invoice</span>
           </button>
         )}
       </div>
 
-      {modalOpen && (
-        <div className="bg-white rounded-2xl p-6 border-2 border-caramel shadow-md space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <h3 className="text-lg font-bold text-slate-900">
-              Issue Client Service Fee Invoice
-            </h3>
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <form
-            onSubmit={handleCreate}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm"
-          >
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Client *
-              </label>
-              <select
-                value={form.clientId}
-                onChange={(e) =>
-                  setForm({ ...form, clientId: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900"
-              >
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.fullName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Service Description *
-              </label>
-              <input
-                required
-                type="text"
-                value={form.serviceDescription}
-                onChange={(e) =>
-                  setForm({ ...form, serviceDescription: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Flat Fee ($) *
-              </label>
-              <input
-                required
-                type="number"
-                min={1}
-                value={form.amount}
-                onChange={(e) =>
-                  setForm({ ...form, amount: Number(e.target.value) || 0 })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 font-bold"
-              />
-            </div>
-
-            <div className="sm:col-span-2 lg:col-span-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="btn-caramel px-5 py-2 rounded-xl text-xs font-bold"
-              >
-                Create &amp; Send Invoice
-              </button>
-            </div>
-          </form>
+      {/* Unified 3-Column Financial Strip */}
+      <section className="bg-white border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+        <div className="p-4 sm:p-5">
+          <p className="text-[12px] font-medium text-slate-500">
+            Total Service Fees Billed
+          </p>
+          <p className="mt-1.5 text-[24px] font-semibold text-slate-900 crm-mono leading-none">
+            ${totalInvoiced.toLocaleString()}
+          </p>
+          <p className="mt-1.5 text-[11.5px] text-slate-400">
+            Upfront flat-rate tax billing
+          </p>
         </div>
-      )}
+
+        <div className="p-4 sm:p-5">
+          <p className="text-[12px] font-medium text-slate-500">
+            Payments Complete
+          </p>
+          <p className="mt-1.5 text-[24px] font-semibold text-emerald-700 crm-mono leading-none">
+            ${totalComplete.toLocaleString()}
+          </p>
+          <p className="mt-1.5 text-[11.5px] text-slate-400 crm-num">
+            {payments.filter((p) => p.status === "Complete").length} paid
+            invoice(s)
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5">
+          <p className="text-[12px] font-medium text-slate-500">
+            Payments Pending
+          </p>
+          <p className="mt-1.5 text-[24px] font-semibold text-amber-700 crm-mono leading-none">
+            ${totalPending.toLocaleString()}
+          </p>
+          <p className="mt-1.5 text-[11.5px] text-slate-400 crm-num">
+            {payments.filter((p) => p.status === "Pending").length} awaiting
+            collection
+          </p>
+        </div>
+      </section>
 
       {/* Invoices Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/60">
+          <h3 className="text-[13.5px] font-semibold text-slate-900">
+            Client Invoice Ledger
+          </h3>
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[740px] text-left">
+          <table className="w-full min-w-[780px] text-left border-collapse">
             <thead>
-              <tr className="bg-[#F8F7F4] border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                <th className="px-5 py-3.5">Invoice #</th>
-                <th className="px-4 py-3.5">Client</th>
-                <th className="px-4 py-3.5">Service Description</th>
-                <th className="px-4 py-3.5">Fee Amount</th>
-                <th className="px-4 py-3.5">Due Date</th>
-                <th className="px-4 py-3.5">Status</th>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-500">
+                <th className="py-2.5 pl-4 pr-3">Invoice #</th>
+                <th className="py-2.5 px-3">Client</th>
+                <th className="py-2.5 px-3">Service Description</th>
+                <th className="py-2.5 px-3">Issued</th>
+                <th className="py-2.5 px-3">Due Date</th>
+                <th className="py-2.5 px-3 text-right">Amount</th>
+                <th className="py-2.5 px-3">Status</th>
                 {canManagePayments && (
-                  <th className="px-5 py-3.5 text-right">Action</th>
+                  <th className="py-2.5 pl-3 pr-4 text-right">Action</th>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-slate-200 text-[13px]">
               {payments.map((inv) => {
                 const client = clients.find((c) => c.id === inv.clientId);
                 return (
-                  <tr key={inv.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-4 font-bold text-slate-900 text-xs sm:text-sm">
+                  <tr
+                    key={inv.id}
+                    className="hover:bg-slate-50/70 transition-colors"
+                  >
+                    <td className="py-3 pl-4 pr-3 align-middle crm-mono text-[12px] font-medium text-slate-800 whitespace-nowrap">
                       {inv.invoiceNumber}
                     </td>
-                    <td className="px-4 py-4 font-semibold text-slate-800 text-xs sm:text-sm">
+                    <td className="py-3 px-3 align-middle font-medium text-slate-900 whitespace-nowrap">
                       {client?.fullName || "Client"}
                     </td>
-                    <td className="px-4 py-4 text-xs text-slate-600">
+                    <td className="py-3 px-3 align-middle text-[12.5px] text-slate-600">
                       {inv.serviceDescription}
                     </td>
-                    <td className="px-4 py-4 font-bold text-slate-900">
-                      ${inv.amount.toLocaleString()}
+                    <td className="py-3 px-3 align-middle crm-mono text-[12px] text-slate-500 whitespace-nowrap">
+                      {inv.issuedDate}
                     </td>
-                    <td className="px-4 py-4 text-xs text-slate-600">
+                    <td className="py-3 px-3 align-middle crm-mono text-[12px] text-slate-600 whitespace-nowrap">
                       {inv.dueDate}
                     </td>
-                    <td className="px-4 py-4">
+                    <td className="py-3 px-3 align-middle text-right crm-mono font-semibold text-slate-900 whitespace-nowrap">
+                      ${inv.amount.toLocaleString()}.00
+                    </td>
+                    <td className="py-3 px-3 align-middle">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11.5px] font-medium border ${
                           inv.status === "Complete"
-                            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                            : "bg-amber-50 text-amber-800 border-amber-200"
+                            ? "bg-emerald-50/80 text-emerald-800 border-emerald-200"
+                            : "bg-amber-50/80 text-amber-800 border-amber-200"
                         }`}
                       >
-                        {inv.status === "Complete" ? (
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                        ) : (
-                          <Clock className="w-3.5 h-3.5" />
-                        )}
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            inv.status === "Complete"
+                              ? "bg-emerald-600"
+                              : "bg-amber-500"
+                          }`}
+                        />
                         {inv.status}
                       </span>
                     </td>
                     {canManagePayments && (
-                      <td className="px-5 py-4 text-right">
+                      <td className="py-3 pl-3 pr-4 align-middle text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => onTogglePaymentStatus(inv.id)}
-                          className="px-3 py-1.5 rounded-lg border border-slate-300 hover:border-slate-900 text-xs font-semibold text-slate-800 inline-flex items-center gap-1"
+                          className="crm-btn-secondary px-2.5 py-1 rounded text-[12px]"
                         >
-                          <DollarSign className="w-3.5 h-3.5 text-caramel-dark" />
-                          <span>
-                            {inv.status === "Pending"
-                              ? "Mark Complete"
-                              : "Set Pending"}
-                          </span>
+                          {inv.status === "Pending"
+                            ? "Mark Complete"
+                            : "Set Pending"}
                         </button>
                       </td>
                     )}
@@ -305,7 +219,110 @@ export function PaymentsSection({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
+
+      {/* Centered Issue Invoice Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-900">
+                Issue Flat-Fee Invoice
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreate} className="p-5 space-y-4">
+              <div>
+                <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                  Client *
+                </label>
+                <select
+                  value={form.clientId}
+                  onChange={(e) =>
+                    setForm({ ...form, clientId: e.target.value })
+                  }
+                  className="crm-input"
+                >
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.fullName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                  Service Description *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={form.serviceDescription}
+                  onChange={(e) =>
+                    setForm({ ...form, serviceDescription: e.target.value })
+                  }
+                  className="crm-input"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Flat Fee ($) *
+                  </label>
+                  <input
+                    required
+                    type="number"
+                    min={1}
+                    value={form.amount}
+                    onChange={(e) =>
+                      setForm({ ...form, amount: Number(e.target.value) || 0 })
+                    }
+                    className="crm-input crm-mono font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                    Due Date
+                  </label>
+                  <input
+                    type="date"
+                    value={form.dueDate}
+                    onChange={(e) =>
+                      setForm({ ...form, dueDate: e.target.value })
+                    }
+                    className="crm-input crm-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="crm-btn-secondary h-8 px-3.5 rounded-md text-[12.5px]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="crm-btn-primary h-8 px-4 rounded-md text-[12.5px]"
+                >
+                  Issue Invoice
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -337,52 +354,189 @@ export function SettingsSection({
 
   return (
     <div className="space-y-6">
-      {/* Staff Accounts & Access Permissions Matrix */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-caramel-dark">
-              Access Permissions
+      <div>
+        <h2 className="text-[20px] font-semibold text-slate-900">
+          Workspace Settings
+        </h2>
+        <p className="text-[13px] text-slate-500 mt-0.5">
+          Manage BNT Professional Services firm details, staff accounts, and
+          role permissions
+        </p>
+      </div>
+
+      {/* Business Information Form */}
+      <form
+        onSubmit={handleSave}
+        className="bg-white border border-slate-200 rounded-lg overflow-hidden"
+      >
+        <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+          <h3 className="text-[13.5px] font-semibold text-slate-900">
+            Basic Business Information
+          </h3>
+          {saved && (
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded">
+              <Check className="w-3.5 h-3.5" /> Changes saved
             </span>
-            <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-caramel-dark" />
-              <span>Staff Accounts &amp; Role Matrix</span>
-            </h3>
+          )}
+        </div>
+
+        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Practice Name
+            </label>
+            <input
+              disabled={role !== "admin"}
+              type="text"
+              value={draft.businessName}
+              onChange={(e) =>
+                setDraft({ ...draft, businessName: e.target.value })
+              }
+              className="crm-input"
+            />
           </div>
+
+          <div>
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Office Address
+            </label>
+            <input
+              disabled={role !== "admin"}
+              type="text"
+              value={draft.officeAddress}
+              onChange={(e) =>
+                setDraft({ ...draft, officeAddress: e.target.value })
+              }
+              className="crm-input"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Office Phone
+            </label>
+            <input
+              disabled={role !== "admin"}
+              type="text"
+              value={draft.phone}
+              onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+              className="crm-input crm-mono"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Primary Office Email
+            </label>
+            <input
+              disabled={role !== "admin"}
+              type="email"
+              value={draft.email}
+              onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+              className="crm-input"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Operating Hours
+            </label>
+            <input
+              disabled={role !== "admin"}
+              type="text"
+              value={draft.operatingHours}
+              onChange={(e) =>
+                setDraft({ ...draft, operatingHours: e.target.value })
+              }
+              className="crm-input"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Default Tax Year
+            </label>
+            <input
+              disabled={role !== "admin"}
+              type="text"
+              value={draft.defaultTaxYear}
+              onChange={(e) =>
+                setDraft({ ...draft, defaultTaxYear: e.target.value })
+              }
+              className="crm-input crm-mono"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Client Portal Welcome Note
+            </label>
+            <textarea
+              disabled={role !== "admin"}
+              rows={2}
+              value={draft.portalWelcomeNote}
+              onChange={(e) =>
+                setDraft({ ...draft, portalWelcomeNote: e.target.value })
+              }
+              className="crm-input resize-none"
+            />
+          </div>
+        </div>
+
+        {role === "admin" && (
+          <div className="px-5 py-3 border-t border-slate-200 bg-slate-50/40 flex justify-end">
+            <button
+              type="submit"
+              className="crm-btn-primary h-8 px-4 rounded-md text-[12.5px] inline-flex items-center gap-1.5"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Save Settings</span>
+            </button>
+          </div>
+        )}
+      </form>
+
+      {/* Staff Accounts & Permissions Table */}
+      <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+          <h3 className="text-[13.5px] font-semibold text-slate-900">
+            Staff Accounts &amp; Access Permissions
+          </h3>
           <button
             type="button"
             onClick={() => onNavigate("employees")}
-            className="btn-caramel px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+            className="crm-btn-secondary h-8 px-3 rounded-md text-[12px]"
           >
-            <UserCheck className="w-4 h-4" />
-            <span>Open Employee &amp; Permission Editor</span>
+            Manage Staff Accounts
           </button>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[740px] text-left text-xs">
+          <table className="w-full min-w-[740px] text-left border-collapse text-[12.5px]">
             <thead>
-              <tr className="bg-[#F8F7F4] border-y border-slate-200 font-bold uppercase tracking-wider text-slate-600">
-                <th className="px-4 py-3">Staff Account</th>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-500">
+                <th className="py-2.5 pl-5 pr-3">Staff Account</th>
                 {STAFF_PERMISSION_META.map((p) => (
-                  <th key={p.id} className="px-3 py-3 text-center">
+                  <th key={p.id} className="py-2.5 px-2.5 text-center">
                     {p.label.split(" ")[0]}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200">
               {staff.map((s) => (
                 <tr key={s.id}>
-                  <td className="px-4 py-3">
-                    <p className="font-bold text-slate-900">{s.name}</p>
-                    <p className="text-slate-500">{s.roleTitle}</p>
+                  <td className="py-3 pl-5 pr-3">
+                    <p className="font-semibold text-slate-900">{s.name}</p>
+                    <p className="text-[11.5px] text-slate-500">
+                      {s.roleTitle}
+                    </p>
                   </td>
                   {STAFF_PERMISSION_META.map((p) => (
-                    <td key={p.id} className="px-3 py-3 text-center">
+                    <td key={p.id} className="py-3 px-2.5 text-center">
                       {s.permissions.includes(p.id) ? (
-                        <span className="inline-flex w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 items-center justify-center font-bold">
-                          ✓
+                        <span className="inline-flex w-5 h-5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 items-center justify-center">
+                          <Check className="w-3 h-3" />
                         </span>
                       ) : (
                         <span className="text-slate-300">-</span>
@@ -394,145 +548,7 @@ export function SettingsSection({
             </tbody>
           </table>
         </div>
-      </div>
-
-      {/* Basic Business Information */}
-      <form
-        onSubmit={handleSave}
-        className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5"
-      >
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-caramel-dark">
-              Firm Profile
-            </span>
-            <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-caramel-dark" />
-              <span>Basic Business Information</span>
-            </h3>
-          </div>
-          {saved && (
-            <span className="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
-              Settings Saved
-            </span>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Business Name
-            </label>
-            <input
-              disabled={role !== "admin"}
-              type="text"
-              value={draft.businessName}
-              onChange={(e) =>
-                setDraft({ ...draft, businessName: e.target.value })
-              }
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Office Address
-            </label>
-            <input
-              disabled={role !== "admin"}
-              type="text"
-              value={draft.officeAddress}
-              onChange={(e) =>
-                setDraft({ ...draft, officeAddress: e.target.value })
-              }
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Office Phone
-            </label>
-            <input
-              disabled={role !== "admin"}
-              type="text"
-              value={draft.phone}
-              onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Official Office Email
-            </label>
-            <input
-              disabled={role !== "admin"}
-              type="email"
-              value={draft.email}
-              onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Operating Hours
-            </label>
-            <input
-              disabled={role !== "admin"}
-              type="text"
-              value={draft.operatingHours}
-              onChange={(e) =>
-                setDraft({ ...draft, operatingHours: e.target.value })
-              }
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Default Active Tax Year
-            </label>
-            <input
-              disabled={role !== "admin"}
-              type="text"
-              value={draft.defaultTaxYear}
-              onChange={(e) =>
-                setDraft({ ...draft, defaultTaxYear: e.target.value })
-              }
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Client Portal Welcome Message
-            </label>
-            <textarea
-              disabled={role !== "admin"}
-              rows={2}
-              value={draft.portalWelcomeNote}
-              onChange={(e) =>
-                setDraft({ ...draft, portalWelcomeNote: e.target.value })
-              }
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 resize-none"
-            />
-          </div>
-        </div>
-
-        {role === "admin" && (
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="btn-caramel px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2"
-            >
-              <Save className="w-4 h-4" />
-              <span>Save Business Settings</span>
-            </button>
-          </div>
-        )}
-      </form>
+      </section>
     </div>
   );
 }
