@@ -1,9 +1,18 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Phone, MapPin, Mail, Clock } from "lucide-react";
 import { BNT_EMAIL, BNT_MAILTO } from "@/lib/contact";
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <footer className="bg-[#F8F7F4] border-t border-slate-200 px-6 sm:px-8 py-14">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 pb-10">
@@ -55,6 +64,11 @@ export default function Footer() {
             <li>
               <Link href="/portal" className="hover:text-slate-950 hover:underline">
                 Client Portal
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin" className="hover:text-slate-950 hover:underline font-semibold text-slate-900">
+                Office Workspace (Admin)
               </Link>
             </li>
           </ul>
