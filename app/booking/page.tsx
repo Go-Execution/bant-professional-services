@@ -199,10 +199,11 @@ function BookingContent() {
             {/* 1. Service & Format */}
             <div className="space-y-5">
               <div>
-                <label className="block text-base font-bold text-slate-900 mb-2">
+                <label htmlFor="booking-service" className="block text-base font-bold text-slate-900 mb-2">
                   1. Select Service *
                 </label>
                 <select
+                  id="booking-service"
                   value={booking.service}
                   onChange={(e) =>
                     setBooking({ ...booking, service: e.target.value })
@@ -272,10 +273,11 @@ function BookingContent() {
             {/* 2. Date & Time */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
               <div>
-                <label className="block text-base font-bold text-slate-900 mb-2">
+                <label htmlFor="booking-date" className="block text-base font-bold text-slate-900 mb-2">
                   3. Preferred Date
                 </label>
                 <input
+                  id="booking-date"
                   type="date"
                   value={booking.date}
                   onChange={(e) =>
@@ -320,10 +322,11 @@ function BookingContent() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-800 font-semibold mb-1">
+                  <label htmlFor="booking-name" className="block text-slate-800 font-semibold mb-1">
                     Full Name *
                   </label>
                   <input
+                    id="booking-name"
                     required
                     type="text"
                     placeholder="Your Full Name"
@@ -335,10 +338,11 @@ function BookingContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-800 font-semibold mb-1">
+                  <label htmlFor="booking-phone" className="block text-slate-800 font-semibold mb-1">
                     Phone Number *
                   </label>
                   <input
+                    id="booking-phone"
                     required
                     type="tel"
                     placeholder="(430) 244-1818"
@@ -352,10 +356,11 @@ function BookingContent() {
               </div>
 
               <div>
-                <label className="block text-slate-800 font-semibold mb-1">
+                <label htmlFor="booking-email" className="block text-slate-800 font-semibold mb-1">
                   Email Address *
                 </label>
                 <input
+                  id="booking-email"
                   required
                   type="email"
                   placeholder="you@example.com"
@@ -368,10 +373,11 @@ function BookingContent() {
               </div>
 
               <div>
-                <label className="block text-slate-800 font-semibold mb-1">
+                <label htmlFor="booking-notes" className="block text-slate-800 font-semibold mb-1">
                   Notes or Questions (Optional)
                 </label>
                 <textarea
+                  id="booking-notes"
                   rows={3}
                   placeholder="Any helpful details about your filing, bookkeeping, or notarization needs..."
                   value={booking.notes}

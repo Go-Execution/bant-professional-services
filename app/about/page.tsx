@@ -9,12 +9,23 @@ import {
   Globe2,
   Clock,
 } from "lucide-react";
+import type { Metadata } from "next";
 import { Reveal } from "@/components/Reveal";
+import { SITE_URL, getAboutProfileJsonLd } from "@/lib/seo";
 
-export const metadata = {
-  title: "About Our Practice | BNT Professional Services",
+export const metadata: Metadata = {
+  title: "About Our Practice & Principal Consultant Credentials",
   description:
     "Learn about BNT Professional Services at 133 N Henderson St, Rusk, TX 75785. Led by our Principal Consultant holding a MACY from UTSA, Bachelor's in Accounting, MBA, and DNP, with New York private tax firm and JPMorgan Chase experience.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "About BNT Professional Services | Rusk, TX Tax & Accounting Firm",
+    description:
+      "Principal Consultant holding a Master of Accountancy (MACY) from UTSA, MBA, Accounting & DNP credentials, serving Rusk, Jacksonville, and East Texas.",
+    url: `${SITE_URL}/about`,
+  },
 };
 
 export default function AboutPage() {
@@ -62,11 +73,17 @@ export default function AboutPage() {
     },
   ];
 
+  const aboutJsonLd = getAboutProfileJsonLd();
+
   return (
     <div className="bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
+      />
       {/* 1. Hero Header */}
       <section className="px-6 sm:px-8 py-16 sm:py-20 bg-subtle-grid border-b border-slate-100">
-        <Reveal className="max-w-5xl mx-auto space-y-5">
+        <Reveal priority className="max-w-5xl mx-auto space-y-5">
           <span className="text-sm font-bold uppercase tracking-wider text-caramel-dark block">
             About Our Practice
           </span>

@@ -149,7 +149,7 @@ export default function Home() {
 
         <div className="relative max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Column */}
-          <Reveal direction="up" className="lg:col-span-7 space-y-6">
+          <Reveal priority direction="up" className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-sm">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>Business</span>
@@ -200,7 +200,7 @@ export default function Home() {
           </Reveal>
 
           {/* Right Column: Clean Visual Assurance Card Stack */}
-          <Reveal direction="right" delay={140} className="lg:col-span-5">
+          <Reveal priority direction="right" delay={140} className="lg:col-span-5">
             <div className="relative">
               <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-7 sm:p-8 space-y-5">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
@@ -675,10 +675,11 @@ export default function Home() {
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-slate-800 font-semibold mb-1.5">
+                      <label htmlFor="home-contact-name" className="block text-slate-800 font-semibold mb-1.5">
                         Full Name *
                       </label>
                       <input
+                        id="home-contact-name"
                         required
                         type="text"
                         placeholder="Your Name"
@@ -694,10 +695,11 @@ export default function Home() {
                     </div>
 
                     <div>
-                      <label className="block text-slate-800 font-semibold mb-1.5">
+                      <label htmlFor="home-contact-phone" className="block text-slate-800 font-semibold mb-1.5">
                         Phone Number *
                       </label>
                       <input
+                        id="home-contact-phone"
                         required
                         type="tel"
                         placeholder="(430) 244-1818"
@@ -714,10 +716,11 @@ export default function Home() {
                   </div>
 
                   <div>
-                    <label className="block text-slate-800 font-semibold mb-1.5">
+                    <label htmlFor="home-contact-email" className="block text-slate-800 font-semibold mb-1.5">
                       Email Address *
                     </label>
                     <input
+                      id="home-contact-email"
                       required
                       type="email"
                       placeholder="you@example.com"
@@ -733,10 +736,11 @@ export default function Home() {
                   </div>
 
                   <div>
-                    <label className="block text-slate-800 font-semibold mb-1.5">
+                    <label htmlFor="home-contact-service" className="block text-slate-800 font-semibold mb-1.5">
                       Service Needed *
                     </label>
                     <select
+                      id="home-contact-service"
                       value={contactForm.service}
                       onChange={(e) =>
                         setContactForm({

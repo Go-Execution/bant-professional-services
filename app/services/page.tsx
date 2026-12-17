@@ -21,7 +21,7 @@ export default function ServicesPage() {
     <div className="bg-white">
       {/* Header */}
       <section className="px-6 sm:px-8 py-16 sm:py-20 bg-subtle-grid border-b border-slate-100">
-        <Reveal className="max-w-5xl mx-auto space-y-6">
+        <Reveal priority className="max-w-5xl mx-auto space-y-6">
           <span className="text-sm font-bold uppercase tracking-wider text-caramel-dark block">
             Services
           </span>

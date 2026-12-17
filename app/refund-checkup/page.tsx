@@ -185,10 +185,11 @@ export default function RefundCheckupPage() {
             ) : (
               <form onSubmit={handleRequestSubmit} className="space-y-4 text-sm sm:text-base">
                 <div>
-                  <label className="block text-slate-800 font-semibold mb-1">
+                  <label htmlFor="checkup-name" className="block text-slate-800 font-semibold mb-1">
                     Full Name *
                   </label>
                   <input
+                    id="checkup-name"
                     required
                     type="text"
                     placeholder="Your Name"
@@ -201,10 +202,11 @@ export default function RefundCheckupPage() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-800 font-semibold mb-1">
+                  <label htmlFor="checkup-phone" className="block text-slate-800 font-semibold mb-1">
                     Phone Number *
                   </label>
                   <input
+                    id="checkup-phone"
                     required
                     type="tel"
                     placeholder="(430) 244-1818"
@@ -217,10 +219,11 @@ export default function RefundCheckupPage() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-800 font-semibold mb-1">
+                  <label htmlFor="checkup-email" className="block text-slate-800 font-semibold mb-1">
                     Email Address *
                   </label>
                   <input
+                    id="checkup-email"
                     required
                     type="email"
                     placeholder="you@example.com"
